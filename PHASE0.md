@@ -76,3 +76,13 @@ Use an isolated test copy or approved sandbox fixtures for role and cross-accoun
 Later phases remain gated. For offline sync test disconnected edits, restart, account switch, conflicts and exactly-once replay. For Razorpay use only staging TEST credentials and physical memberships. Check cancellation, restart, invalid signatures, amount mismatch, capture, repeated webhooks, one ledger posting and manual fallback. These features are not implemented in Phase 0.
 
 Rollback by reverting the Phase 0 implementation commit on this branch and reinstalling dependencies. Keep ab00e21 to retain prior work. Restore untracked backups only if needed from public.zip. No database rollback is needed.
+
+## Follow-up after CLI login on 26 December 2026
+
+The earlier 403 is resolved. The linked environment is production. Read-only metadata checks succeeded. No business rows were retrieved or modified. Run supabase.cmd db query --remote --read-only --file scripts/access-summary.sql to repeat the aggregate check.
+
+Of 39 public tables, 32 lack RLS. Each of those 32 grants anonymous SELECT and at least one write privilege and authenticated SELECT. Anonymous schema usage is enabled. This includes student records, seats, fees, cash, expenses, push tokens and manufacturing. Nine views grant anonymous SELECT and 20 security-definer routines grant anonymous execution. Review each routine's internal checks and view permissions. The student photo bucket is public. These are database privileges, not evidence of actual external access or misuse.
+
+The student table has no direct auth.users foreign key. The client maps staff roles and modules from user_metadata and defaults missing modules to both staff domains. The local admin-user-management function also reads requester permissions from user_metadata. Deployed function parity is unknown. Supabase advises against authorizing from editable metadata (https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+Keep public signup blocked. Prioritize reviewing access logs and preserving a schema backup. Verify staff assignments using independent trusted records before migrating authority to server-managed roles. Do not automatically promote existing user metadata. In an isolated copy, restrict anonymous grants to approved public workflows, apply scoped RLS to signed-in access, review functions and views, and replace public student photo access with authorized delivery. Validate existing staff, public registration and resource access before an approved production change. No production changes were made.
