@@ -68,6 +68,7 @@
       <button (click)="openComplaintDialog()" class="btn btn-warning">
         <mat-icon>report_problem</mat-icon> Lodge Complaint
       </button>
+      <button *ngIf="preview" routerLink="/study/calendar" class="btn btn-info"><mat-icon>event_note</mat-icon> Student tools</button>
       <button routerLink="/resources" class="btn btn-info">
         <mat-icon>auto_stories</mat-icon> Library Resources
       </button>

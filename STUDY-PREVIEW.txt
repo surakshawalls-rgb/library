@@ -1,0 +1,40 @@
+Library-only web preview
+
+The Swarna calendar helpers, diary model and IndexedDB logic, and decimal calculator engine were adapted under src/app/student. The hosts are limited to localhost, 127.0.0.1 and IPv6 loopback on web. npm.cmd start serves the app. Open /study/calendar, /study/diary or /study/calculator. Signed-in accounts use separate browser partitions. Guest records are shared across people using that browser profile. Browser storage can be cleared and is not encrypted or synced. Use sample notes only.
+
+Verification on localhost
+- npm.cmd test -- --watch=false --progress=false passed 14 tests.
+- npm.cmd run build:prod succeeded with existing unused-source warnings.
+- node scripts/layout-smoke.cjs passed eight public layouts.
+- node scripts/study-smoke.cjs passed 12 tool layouts and the event, diary and calculator flows. It uses an isolated Chrome session with external HTTP blocked.
+
+The app retains its existing contact email and login domain. The obsolete Hub activity stub was removed. The real io.suraksha.report launcher is unchanged. No native build or APK, release, backend edit or database migration in this step. Revert this source change to remove the preview. The preview leaves locally saved entries in the browser.
+
+Do not enable public student accounts or server synchronization before verifying staff grants, tenant scope, private photo access and account linkage. Attendance integration, alarms, festival data, server sync and advanced calculator modes remain pending.
+
+Source inventory
+A	STUDY-PREVIEW.txt
+D	android/app/src/main/java/com/surakshahub/app/MainActivity.java
+M	android/app/src/main/res/values/strings.xml
+M	capacitor.config.ts
+M	package-lock.json
+M	package.json
+A	scripts/study-smoke.cjs
+M	src/app/app.routes.ts
+M	src/app/components/lib-footer/lib-footer.component.ts
+M	src/app/pages/digital-library/digital-library.component.html
+M	src/app/pages/library-grid/library-grid.component.html
+M	src/app/pages/library-grid/library-grid.component.ts
+M	src/app/pages/library-public/library-public.component.css
+M	src/app/pages/library-public/library-public.component.html
+M	src/app/pages/login/login.component.css
+M	src/app/pages/login/login.component.html
+M	src/app/pages/login/login.component.ts
+A	src/app/student/calendar.ts
+A	src/app/student/diary-store.ts
+A	src/app/student/engine.ts
+A	src/app/student/study.component.css
+A	src/app/student/study.component.html
+A	src/app/student/study.component.ts
+A	src/app/student/study.spec.ts
+A	src/app/study-preview.ts

@@ -1,3 +1,4 @@
+import { studyPreview } from '../../study-preview';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,6 +14,7 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
+  readonly preview = studyPreview;
   email = '';
   password = '';
   loading = false;

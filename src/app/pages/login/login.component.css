@@ -618,3 +618,4 @@
 .mobile-brand-text strong { font-size: 17px; }
 .mobile-brand-text span { font-size: 12px; }
 .form-input { padding-left: 38px; }
+ .study-link{display:flex;align-items:center;justify-content:center;gap:8px;color:#4338ca;margin-top:16px;font:600 14px system-ui;text-decoration:none;min-height:44px}

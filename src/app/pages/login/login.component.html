@@ -9,14 +9,13 @@
 
       <div class="brand-block">
         <img class="desktop-logo" src="icon.png" alt="Suraksha Library">
-        
+
         <div class="brand-kicker">
-          <span class="brand-dot"></span>SURAKSHA GROUP
+          <span class="brand-dot"></span>SURAKSHA LIBRARY 2.0
         </div>
         <h1 class="panel-headline">Welcome Back.</h1>
         <p class="panel-desc">
-          One account gives you access to all Suraksha platforms.
-          Your role determines which features are available to you.
+          Manage your library membership, explore books and plan your study time.
         </p>
       </div>
 
@@ -25,13 +24,13 @@
           <div class="role-icon"><mat-icon>admin_panel_settings</mat-icon></div>
           <div class="role-body">
             <strong>Admin</strong>
-            <span>Full platform management and configuration</span>
+            <span>Memberships, fees and library operations</span>
           </div>
         </div>
         <div class="role-item">
           <div class="role-icon"><mat-icon>badge</mat-icon></div>
           <div class="role-body">
-            <strong>Staff / Employee</strong>
+            <strong>Library staff</strong>
             <span>Operations, entries, and daily management</span>
           </div>
         </div>
@@ -56,7 +55,7 @@
 
   <div class="mobile-brand-text">
     <strong>Suraksha Library</strong>
-    <span>Digital Learning &amp; Study Hub</span>
+    <span>Study. Focus. Play. Achieve.</span>
   </div>
 </div>
     <div class="form-wrap">
@@ -113,21 +112,14 @@
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
       </form>
+      <a *ngIf="preview" class="study-link" routerLink="/study/calendar">Open student tools <mat-icon>arrow_forward</mat-icon></a>
 
       <div class="form-footer">
   <p class="copyright">
-    © 2026 Suraksha Group. All rights reserved.
+    © 2026 Suraksha Library. All rights reserved.
   </p>
 
-      <p class="developer-credit">
-        Designed &amp; Developed by
-        <a
-          href="https://www.surakshawalls.space/software"
-          target="_blank"
-          rel="noopener noreferrer">
-          Suraksha Software
-        </a>
-      </p>
+
     </div>
 
     </div>

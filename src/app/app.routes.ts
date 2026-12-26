@@ -1,3 +1,4 @@
+import { studyPreview } from './study-preview';
 import { Routes } from '@angular/router';
 import {
   authGuard,
@@ -101,6 +102,17 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/digital-library/digital-library.component')
         .then(m => m.DigitalLibraryComponent)
+  },
+
+  {
+    path: 'study',
+    canMatch: [() => studyPreview],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'calendar' },
+      ...['calendar', 'diary', 'calculator'].map(path => ({
+        path, loadComponent: () => import('./student/study.component').then(m => m.StudyComponent)
+      }))
+    ]
   },
 
   // Fallback

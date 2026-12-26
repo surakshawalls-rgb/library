@@ -1,0 +1,87 @@
+﻿<header>
+  <a class="brand" routerLink="/"><img src="/icon.png" alt="">Suraksha Library</a>
+  <nav><a *ngFor="let tab of tabs" [routerLink]="['/study',tab]" [attr.aria-current]="page===tab?'page':null">{{tab | titlecase}}</a></nav>
+</header>
+<main *ngIf="ready">
+  <section class="hero">
+    <div><small>STUDENT TOOLS &nbsp; / &nbsp; 2.0</small><h1>{{page==='diary'?'Smart Diary':(page|titlecase)}}</h1></div>
+    <button class="gold" *ngIf="page!=='calculator'" (click)="folder='notes';edit()">+ New {{calendar?'event':'note'}}</button>
+  </section>
+  <p class="hint">{{partition==='guest'?'Guest · Shared with anyone using this browser.':'Personal · This browser only.'}} Saved locally. No cloud sync.</p>
+  <p role="status" *ngIf="message && !draft">{{message}}</p>
+  <div *ngIf="page!=='calculator';else calculator" [class.split]="calendar">
+    <section class="card" *ngIf="calendar">
+      <div class="row">
+        <button aria-label="Previous month" (click)="move(-1)">‹</button>
+        <h2>{{day|date:'MMMM yyyy'}}</h2>
+        <button aria-label="Next month" (click)="move(1)">›</button>
+      </div>
+      <div class="row"><button (click)="today()">Today</button>
+        <input type="date" aria-label="Jump to date" [ngModel]="day" (ngModelChange)="day=$event || day"></div>
+      <div class="month">
+        <small *ngFor="let w of weekdays">{{w}}</small>
+        <button *ngFor="let d of days;first as first" [style.grid-column-start]="first?offset:null" [attr.aria-label]="d"
+          [class.active]="day===d" [class.mark]="events(d).length" (click)="day=d">{{+d.slice(-2)}}</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2 *ngIf="calendar">{{day|date:'EEEE, d MMM'}} · IST</h2>
+      <div class="filters">
+        <button *ngFor="let f of folders" [class.active]="folder===f" (click)="folder=f;search=''">{{f==='notes' && calendar?'Events':(f|titlecase)}}</button>
+        <input type="search" placeholder="Search titles, text or tags" aria-label="Search" [(ngModel)]="search">
+      </div>
+      <div *ngIf="!list.length" class="empty">
+        <span class="material-icons">{{calendar?'event_note':'auto_stories'}}</span>
+        <h2>{{search?'No matches':folder!=='notes'?'Nothing here':calendar?'No events on this day':'Your diary is empty'}}</h2>
+        <button *ngIf="!search && folder==='notes'" (click)="edit()">+ Add {{calendar?'an event':'a note'}}</button>
+      </div>
+      <article *ngFor="let n of list">
+        <small>{{n.content.pinned?'★ ':''}}{{n.content.schedule?.time || (n.updated|date:'d MMM, h:mm a')}} {{n.content.tags}}</small>
+        <h3>{{n.content.title}}</h3><p>{{n.content.blocks[0].text}}</p>
+        <div class="actions">
+          <button (click)="edit(n)">Edit</button>
+          <button *ngIf="folder==='notes'" (click)="save(n,'archive')">Archive</button>
+          <button *ngIf="folder!=='notes'" (click)="save(n,'notes')">Restore</button>
+          <button *ngIf="folder!=='trash'" (click)="save(n,'trash')">Trash</button>
+        </div>
+      </article>
+    </section>
+  </div>
+  <div class="veil" *ngIf="draft as n">
+    <form class="card editor" role="dialog" aria-modal="true" aria-label="Editor" (ngSubmit)="save(n)" #form="ngForm">
+      <h2>{{n.version?'Edit':'New'}} {{calendar?'event':'note'}}</h2>
+      <label>Title<input required name="title" maxlength="150" [(ngModel)]="n.content.title"></label>
+      <ng-container *ngIf="n.content.schedule as s">
+        <label>Date<input required type="date" name="day" [(ngModel)]="s.day"></label>
+        <label>Time (IST)<input type="time" name="time" [(ngModel)]="s.time"></label>
+        <label>Repeat<select name="repeat" [(ngModel)]="s.repeat"><option *ngFor="let r of repeats" [value]="r">{{r|titlecase}}</option></select></label>
+      </ng-container>
+      <label>Details<textarea rows="4" name="details" [(ngModel)]="n.content.blocks[0].text"></textarea></label>
+      <label>Tags<input name="tags" [(ngModel)]="n.content.tags"></label>
+      <label><input type="checkbox" name="pinned" [(ngModel)]="n.content.pinned"> Pin to top</label>
+      <p *ngIf="message" role="alert">{{message}}</p>
+      <div class="row"><button type="button" [disabled]="busy" (click)="draft=undefined">Cancel</button>
+      <button class="active" [disabled]="busy || form.invalid || !n.content.title.trim()">Save</button></div>
+    </form>
+  </div>
+  <ng-template #calculator>
+    <section class="card calc">
+      <div class="row"><strong>Standard</strong><button (click)="history=!history">{{history?'Keypad':'View history'}}</button></div>
+      <p *ngIf="calc.tape.failed">Storage unavailable</p>
+      <ng-container *ngIf="!history;else tape">
+        <output aria-live="polite"><small>{{calc.error || calc.lastFormula}}</small>{{calc.expression || '0'}}</output>
+        <div class="keys">
+          <button *ngFor="let k of keys;index as i" [class.operator]="i<12 || i%4===3" (click)="message='';calc.press(k)">{{k==='/'?'÷':k==='*'?'×':k}}</button>
+          <button (click)="paste()">Paste</button><button (click)="copy()">Copy</button>
+          <button (click)="calc.saveResult()" [disabled]="!calc.expression || calc.saved">{{calc.saved?'Saved':'Save'}}</button>
+          <button class="active" (click)="calc.press('=')">=</button>
+        </div>
+      </ng-container>
+      <ng-template #tape>
+        <p *ngIf="!calc.tape.entries.length">No calculations yet.</p>
+        <button class="line" *ngFor="let item of calc.tape.entries" (click)="calc.set(item.result);history=false">{{item.expression}} = {{item.result}}</button>
+        <button *ngIf="calc.tape.entries.length" (click)="calc.tape.entries=[];calc.tape.save()">Clear history</button>
+      </ng-template>
+    </section>
+  </ng-template>
+</main>

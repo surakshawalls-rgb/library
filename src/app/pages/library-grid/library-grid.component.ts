@@ -1,3 +1,4 @@
+import { studyPreview } from '../../study-preview';
 ﻿// src/app/pages/library-grid/library-grid.component.ts
 import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -35,6 +36,7 @@ import { LibFooterComponent } from '../../components/lib-footer/lib-footer.compo
   styleUrls: ['./library-grid.component.css']
 })
 export class LibraryGridComponent implements OnInit {
+  readonly preview = studyPreview;
   seats: LibrarySeat[] = [];
   loading = false;
   

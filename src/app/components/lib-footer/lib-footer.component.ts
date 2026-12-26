@@ -94,7 +94,7 @@ import { AuthService } from '../../services/auth.service';
       </div>
 
       <div class="footer-bottom">
-        <span>© {{ currentYear }} Suraksha Library · Suraksha Group · All rights reserved</span>
+        <span>© {{ currentYear }} Suraksha Library · All rights reserved</span>
       </div>
     </footer>
   `,
