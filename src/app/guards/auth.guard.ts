@@ -59,6 +59,11 @@ export const adminGuard = () => {
       return false;
     }
 
+    if (!authService.hasAccess('library')) {
+      router.navigate(['/library']);
+      return false;
+    }
+
     if (authService.isAdmin()) {
       return true;
     }

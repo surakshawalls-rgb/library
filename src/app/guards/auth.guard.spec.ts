@@ -38,6 +38,12 @@ describe('Staff route guards', () => {
     expect(await TestBed.runInInjectionContext(adminGuard)).toBeFalse();
   });
 
+  it('denies administrators without library access', async () => {
+    session(true, false, true);
+    expect(await TestBed.runInInjectionContext(adminGuard)).toBeFalse();
+    expect(navigate).toHaveBeenCalledWith(['/library']);
+  });
+
   it('allows administrators through the admin guard', async () => {
     session(true, true, true);
     expect(await TestBed.runInInjectionContext(adminGuard)).toBeTrue();

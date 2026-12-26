@@ -117,15 +117,6 @@ export class BreadcrumbComponent implements OnInit {
   
   // Route labels mapping
   private routeLabels: { [key: string]: { label: string; icon?: string } } = {
-    'dashboard': { label: 'Dashboard', icon: 'dashboard' },
-    'daily-entry': { label: 'Daily Entry', icon: 'edit_note' },
-    'client-ledger': { label: 'Client Ledger', icon: 'people' },
-    'labour-ledger': { label: 'Labour Ledger', icon: 'groups' },
-    'reports-dashboard': { label: 'Reports Dashboard', icon: 'assessment' },
-    'worker-management': { label: 'Workers', icon: 'engineering' },
-    'material-purchase': { label: 'Material Purchase', icon: 'shopping_cart' },
-    'inventory': { label: 'Inventory', icon: 'inventory_2' },
-    'stock-audit': { label: 'Stock Audit', icon: 'fact_check' },
     'library-grid': { label: 'Library Grid', icon: 'view_module' },
     'library-dashboard': { label: 'Library Dashboard', icon: 'dashboard' },
     'library-students': { label: 'Students', icon: 'school' },
@@ -134,24 +125,7 @@ export class BreadcrumbComponent implements OnInit {
     'library-complaints': { label: 'Complaints', icon: 'feedback' },
     'library-bulk-whatsapp': { label: 'Bulk WhatsApp', icon: 'chat' },
     'resources': { label: 'Resources', icon: 'book' },
-    'partner-dashboard': { label: 'Partner Dashboard', icon: 'handshake' },
-    'company-cash': { label: 'Company Cash', icon: 'account_balance' },
-    'partner': { label: 'Partner', icon: 'person' },
-    'client-payment': { label: 'Client Payment', icon: 'payments' },
-    'supplier-management': { label: 'Supplier Management', icon: 'inventory' },
-    
-    // Walls module routes
-    'walls': { label: 'Suraksha Walls', icon: 'business' },
-    'home': { label: 'Home', icon: 'home' },
-    'production': { label: 'Production', icon: 'factory' },
-    'sales': { label: 'Sales', icon: 'point_of_sale' },
-    'stock': { label: 'Stock', icon: 'inventory' },
-    'labour': { label: 'Labour', icon: 'construction' },
-    'reports': { label: 'Reports', icon: 'bar_chart' },
-    'masters': { label: 'Masters', icon: 'settings' },
-    'entry': { label: 'Entry', icon: 'add' },
-    'raw-materials': { label: 'Raw Materials', icon: 'category' },
-    'wages': { label: 'Wage Payment', icon: 'payments' },
+    'library': { label: 'Library', icon: 'local_library' },
   };
 
   constructor(

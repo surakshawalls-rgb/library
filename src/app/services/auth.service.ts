@@ -13,11 +13,10 @@ export interface User {
     | 'editor'
     | 'library_manager'
     | 'library_viewer'
-    | 'viewer'
-    | 'labour_staff';
+    | 'viewer';
   full_name: string;
   can_delete: boolean;
-  modules: string[]; // ['library', 'manufacturing']
+  modules: 'library'[];
   is_suspended: boolean;
 }
 
@@ -58,11 +57,15 @@ export class AuthService {
         );
 
         if (user.is_suspended) {
-          await this.supabase.supabase.auth.signOut();
+          await this.supabase.supabase.auth.signOut({ scope: 'local' });
           this.clearLocalAuthState();
           return;
         }
 
+        if (!user.modules.includes('library')) {
+          this.clearLocalAuthState();
+          return;
+        }
         this.setAuthenticatedUser(user);
       }
     );
@@ -109,11 +112,16 @@ export class AuthService {
       );
 
       if (user.is_suspended) {
-        await this.supabase.supabase.auth.signOut();
+        await this.supabase.supabase.auth.signOut({ scope: 'local' });
         this.clearLocalAuthState();
         return;
       }
 
+      if (!user.modules.includes('library')) {
+        this.clearLocalAuthState();
+        await this.supabase.supabase.auth.signOut({ scope: 'local' });
+        return;
+      }
       this.setAuthenticatedUser(user);
 
     } catch (error) {
@@ -159,15 +167,8 @@ export class AuthService {
       can_delete:
         metadata['can_delete'] === true,
 
-      modules:
-        Array.isArray(metadata['modules'])
-          ? metadata['modules'].filter(
-              (
-                item
-              ): item is string =>
-                typeof item === 'string'
-            )
-          : ['library', 'manufacturing'],
+      modules: Array.isArray(metadata['modules']) && metadata['modules'].includes('library')
+        ? ['library'] : [],
 
       is_suspended:
         metadata['is_suspended'] === true
@@ -376,7 +377,7 @@ export class AuthService {
       );
 
       if (user.is_suspended) {
-        await this.supabase.supabase.auth.signOut();
+        await this.supabase.supabase.auth.signOut({ scope: 'local' });
 
         this.clearLocalAuthState();
 
@@ -385,6 +386,12 @@ export class AuthService {
             'temporarily suspended'
           )
         );
+      }
+
+      if (!user.modules.includes('library')) {
+        this.clearLocalAuthState();
+        await this.supabase.supabase.auth.signOut({ scope: 'local' });
+        return { success: false, error: 'This account does not have library access.' };
       }
 
       /*
@@ -419,7 +426,7 @@ export class AuthService {
 
   async logout(): Promise<void> {
     try {
-      await this.supabase.supabase.auth.signOut();
+      await this.supabase.supabase.auth.signOut({ scope: 'local' });
 
     } catch (error) {
       console.error(
@@ -437,7 +444,7 @@ export class AuthService {
   // ============================================================
 
   hasAccess(
-    module: 'library' | 'manufacturing'
+    module: 'library'
   ): boolean {
     const user =
       this.currentUserValue;
@@ -453,10 +460,11 @@ export class AuthService {
     const user =
       this.currentUserValue;
 
-    return user?.role === 'su';
+    return this.hasAccess('library') && user?.role === 'su';
   }
 
   canEdit(): boolean {
+    if (!this.hasAccess('library')) return false;
     const user =
       this.currentUserValue;
 
@@ -473,7 +481,7 @@ export class AuthService {
   }
 
   canView(): boolean {
-    return this.isLoggedIn;
+    return this.isLoggedIn && this.hasAccess('library');
   }
 
   // ============================================================
@@ -481,6 +489,7 @@ export class AuthService {
   // ============================================================
 
   isAdmin(): boolean {
+    if (!this.hasAccess('library')) return false;
     const role =
       this.currentUserValue?.role;
 
@@ -515,13 +524,6 @@ export class AuthService {
     return (
       this.currentUserValue?.role ===
       'viewer'
-    );
-  }
-
-  isLabourStaff(): boolean {
-    return (
-      this.currentUserValue?.role ===
-      'labour_staff'
     );
   }
 }

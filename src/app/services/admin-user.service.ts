@@ -4,7 +4,7 @@ import { User } from './auth.service';
 import { SupabaseService } from './supabase.service';
 
 export type AppUserRole = User['role'];
-export type AppUserModule = 'library' | 'manufacturing';
+export type AppUserModule = 'library';
 
 export interface ManagedAuthUser {
   id: string;

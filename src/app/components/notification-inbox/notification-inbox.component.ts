@@ -1,3 +1,4 @@
+import { libraryRoutes, libraryDestination } from '../../services/library-notification-routes';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -175,8 +176,8 @@ export class NotificationInboxComponent implements OnInit, OnDestroy {
     this.markAsRead(notification);
 
     // Handle navigation based on notification data
-    if (notification.data && notification.data.route) {
-      this.router.navigate([notification.data.route]);
+    if (libraryRoutes.includes(notification.data?.route)) {
+      this.router.navigateByUrl(libraryDestination(notification.data.route));
     }
   }
 

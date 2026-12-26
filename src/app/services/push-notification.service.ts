@@ -1,3 +1,5 @@
+import { Router } from '@angular/router';
+import { libraryRoutes, libraryDestination } from './library-notification-routes';
 import { Injectable, inject } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { 
@@ -14,6 +16,7 @@ import { SupabaseService } from './supabase.service';
   providedIn: 'root'
 })
 export class PushNotificationService {
+  private router = inject(Router);
   private isPushAvailable = false;
   private supabase!: SupabaseClient;
   private authService = inject(AuthService);
@@ -96,8 +99,6 @@ export class PushNotificationService {
       PushNotifications.addListener('registration', (token: Token) => {
         console.log('🎉 ========== FCM TOKEN RECEIVED ==========');
         console.log('📱 Push registration success!');
-        console.log('📱 FCM Token:', token.value);
-        console.log('📱 Token length:', token.value ? token.value.length : 0);
         console.log('===========================================');
         
         // Save token to backend
@@ -121,10 +122,9 @@ export class PushNotificationService {
         'pushNotificationReceived',
         (notification: PushNotificationSchema) => {
           console.log('📨 Push notification received (foreground)');
-          console.log('📨 Notification:', JSON.stringify(notification));
           
           // Show in-app notification when app is open
-          this.showInAppNotification(notification);
+          if (libraryRoutes.includes(notification.data?.route)) this.showInAppNotification(notification);
         }
       );
 
@@ -133,7 +133,6 @@ export class PushNotificationService {
         'pushNotificationActionPerformed',
         (notification: ActionPerformed) => {
           console.log('👆 Push notification action performed');
-          console.log('👆 Action:', JSON.stringify(notification));
           
           // Handle navigation based on notification data
           this.handleNotificationAction(notification);
@@ -153,11 +152,11 @@ export class PushNotificationService {
   private async saveTokenToBackend(token: string): Promise<void> {
     try {
       console.log('💾 Saving token to Supabase...');
-      console.log('💾 Token preview:', token.substring(0, 20) + '...');
       
       const platform = Capacitor.getPlatform(); // 'android' or 'ios'
       const currentUser = this.authService.currentUserValue;
-      const user_id = currentUser?.id || 'anonymous_user';
+      if (!currentUser || !this.authService.hasAccess('library')) return;
+      const user_id = currentUser.id;
       
       console.log('💾 Platform:', platform);
       console.log('💾 User ID:', user_id);
@@ -182,7 +181,6 @@ export class PushNotificationService {
         console.error('❌ Error details:', JSON.stringify(error));
       } else {
         console.log('✅ Token saved successfully!');
-        console.log('✅ Saved data:', JSON.stringify(data));
       }
     } catch (error) {
       console.error('❌ Exception saving token:', error);
@@ -195,8 +193,6 @@ export class PushNotificationService {
    */
   private showInAppNotification(notification: PushNotificationSchema): void {
     console.log('🔔 Push notification received in foreground');
-    console.log('📨 Title:', notification.title);
-    console.log('📨 Body:', notification.body);
     // In-app toast will be shown by the app's notification service
   }
 
@@ -204,19 +200,10 @@ export class PushNotificationService {
    * Handle actions when user taps on a notification
    */
   private handleNotificationAction(notification: ActionPerformed): void {
-    const data = notification.notification.data;
-    
-    console.log('📍 Notification data:', data);
-    
-    // Navigate based on notification type
-    if (data.type === 'wage_entry') {
-      // Navigate to wage entries page
-      // this.router.navigate(['/labour']);
-    } else if (data.type === 'expense') {
-      // Navigate to expenses page
-      // this.router.navigate(['/company-cash']);
+    const route = notification.notification.data?.route;
+    if (libraryRoutes.includes(route) && this.authService.hasAccess('library')) {
+      void this.router.navigateByUrl(libraryDestination(route));
     }
-    // Add more navigation logic based on your needs
   }
 
   /**

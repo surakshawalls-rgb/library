@@ -1,3 +1,4 @@
+import { libraryRoutes } from './library-notification-routes';
 import { Injectable } from '@angular/core';
 import { SupabaseClient, RealtimeChannel } from '@supabase/supabase-js';
 import { ToastrService } from 'ngx-toastr';
@@ -77,108 +78,6 @@ export class NotificationService {
       console.log('🔕 In-app realtime notifications disabled for current user role');
       return;
     }
-
-    // ========== MANUFACTURING/CONSTRUCTION TABLES ==========
-    
-    // Listen to wage entries (INSERT, UPDATE, DELETE)
-    this.subscribeToTable('wage_entries', (payload) => {
-      const data = payload.new || payload.old as any;
-      if (payload.eventType === 'INSERT') {
-        this.showNotification('💰 New Wage Entry', `₹${data.paid_today} paid to worker`, 'info');
-      } else if (payload.eventType === 'UPDATE') {
-        this.showNotification('✏️ Wage Entry Updated', `Wage entry modified`, 'info');
-      } else if (payload.eventType === 'DELETE') {
-        this.showNotification('🗑️ Wage Entry Deleted', `Wage entry removed`, 'warning');
-      }
-    });
-
-    // Listen to firm cash ledger (INSERT, UPDATE, DELETE)
-    this.subscribeToTable('firm_cash_ledger', (payload) => {
-      const data = payload.new || payload.old as any;
-      if (payload.eventType === 'INSERT') {
-        if (data.type === 'receipt') {
-          const categoryName = this.getCategoryName(data.category);
-          this.showNotification('💵 Income Received', `₹${data.amount.toLocaleString('en-IN')} - ${categoryName}`, 'success');
-        } else {
-          const categoryName = this.getCategoryName(data.category);
-          this.showNotification('💸 Expense Recorded', `₹${data.amount.toLocaleString('en-IN')} - ${categoryName}`, 'warning');
-        }
-      } else if (payload.eventType === 'UPDATE') {
-        this.showNotification('✏️ Cash Entry Updated', `₹${data.amount.toLocaleString('en-IN')} entry modified`, 'info');
-      } else if (payload.eventType === 'DELETE') {
-        this.showNotification('🗑️ Cash Entry Deleted', `₹${data.amount.toLocaleString('en-IN')} entry removed`, 'warning');
-      }
-    });
-
-    // Listen to material purchases (INSERT, UPDATE, DELETE)
-    this.subscribeToTable('raw_materials_purchase', (payload) => {
-      const data = payload.new || payload.old as any;
-      const totalAmount = (data.quantity * data.unit_cost).toLocaleString('en-IN');
-      if (payload.eventType === 'INSERT') {
-        this.showNotification('🛒 Material Purchase', `${data.material_name} - ₹${totalAmount}`, 'success');
-      } else if (payload.eventType === 'UPDATE') {
-        this.showNotification('✏️ Purchase Updated', `${data.material_name} - ₹${totalAmount}`, 'info');
-      } else if (payload.eventType === 'DELETE') {
-        this.showNotification('🗑️ Purchase Deleted', `${data.material_name} removed`, 'warning');
-      }
-    });
-
-    // Listen to sales transactions (INSERT, UPDATE, DELETE)
-    this.subscribeToTable('sales_transactions', (payload) => {
-      const data = payload.new || payload.old as any;
-      if (payload.eventType === 'INSERT' && data.paid_amount > 0) {
-        this.showNotification('💰 Client Payment', `₹${data.paid_amount.toLocaleString('en-IN')} received`, 'success');
-      } else if (payload.eventType === 'UPDATE') {
-        this.showNotification('✏️ Transaction Updated', `Sale transaction modified`, 'info');
-      } else if (payload.eventType === 'DELETE') {
-        this.showNotification('🗑️ Transaction Deleted', `Sale transaction removed`, 'warning');
-      }
-    });
-
-    // Listen to partner master (INSERT, UPDATE, DELETE)
-    this.subscribeToTable('partner_master', (payload) => {
-      const data = payload.new || payload.old as any;
-      if (payload.eventType === 'INSERT') {
-        this.showNotification('🤝 New Partner', `${data.name} added as partner`, 'success');
-      } else if (payload.eventType === 'UPDATE') {
-        const oldData = payload.old as any;
-        const newData = payload.new as any;
-        if (oldData.contribution !== newData.contribution) {
-          const diff = newData.contribution - oldData.contribution;
-          if (diff > 0) {
-            this.showNotification('🤝 Partner Contribution', `${newData.name} contributed ₹${diff.toLocaleString('en-IN')}`, 'info');
-          }
-        } else {
-          this.showNotification('✏️ Partner Updated', `${data.name} details modified`, 'info');
-        }
-      } else if (payload.eventType === 'DELETE') {
-        this.showNotification('🗑️ Partner Removed', `${data.name} removed`, 'warning');
-      }
-    });
-
-    // Listen to client ledger (INSERT, UPDATE, DELETE)
-    this.subscribeToTable('client_ledger', (payload) => {
-      const data = payload.new || payload.old as any;
-      if (payload.eventType === 'INSERT') {
-        this.showNotification('📋 New Ledger Entry', `Client ledger entry added`, 'info');
-      } else if (payload.eventType === 'UPDATE') {
-        this.showNotification('✏️ Ledger Updated', `Client ledger modified`, 'info');
-      } else if (payload.eventType === 'DELETE') {
-        this.showNotification('🗑️ Ledger Deleted', `Ledger entry removed`, 'warning');
-      }
-    });
-
-    // Listen to workers master (INSERT, UPDATE, DELETE)
-    this.subscribeToTable('workers_master', (payload) => {
-      const data = payload.new || payload.old as any;
-      if (payload.eventType === 'INSERT') {
-        this.showNotification('👷 New Worker', `${data.name} added`, 'success');
-      } else if (payload.eventType === 'UPDATE') {
-        this.showNotification('✏️ Worker Updated', `${data.name} details modified`, 'info');
-      } else if (payload.eventType === 'DELETE') {
-        this.showNotification('🗑️ Worker Deleted', `${data.name} removed`, 'warning');
-      }
-    });
 
     // ========== LIBRARY TABLES ==========
 
@@ -264,7 +163,7 @@ export class NotificationService {
       });
     }
 
-    console.log('✅ Notifications enabled for all configured manufacturing and library tables');
+    console.log('✅ Notifications enabled for library tables');
   }
 
   // Subscribe to a specific table
@@ -330,20 +229,6 @@ export class NotificationService {
     this.showNotification(title, message, type);
   }
 
-  // Helper to get readable category name
-  private getCategoryName(category: string): string {
-    const categoryMap: { [key: string]: string } = {
-      'wage': 'Worker Wages',
-      'sales': 'Sales Income',
-      'partner_contribution': 'Partner Contribution',
-      'partner_withdrawal': 'Partner Withdrawal',
-      'purchase': 'Material Purchase',
-      'operational': 'Operational Expense',
-      'adjustment': 'Balance Adjustment'
-    };
-    return categoryMap[category] || category;
-  }
-
   private getShiftName(shiftType: string): string {
     const shiftMap: { [key: string]: string } = {
       full_time: 'Full Day',
@@ -365,6 +250,8 @@ export class NotificationService {
       const { data, error } = await this.supabase
         .from('notifications')
         .select('*')
+        .eq('user_id', this.authService.currentUserValue?.id)
+        .in('data->>route', libraryRoutes)
         .eq('is_read', false)
         .order('created_at', { ascending: false });
 
@@ -389,6 +276,8 @@ export class NotificationService {
       const { data, error } = await this.supabase
         .from('notifications')
         .select('*')
+        .eq('user_id', this.authService.currentUserValue?.id)
+        .in('data->>route', libraryRoutes)
         .order('created_at', { ascending: false })
         .range(offset, offset + limit - 1);
 
@@ -413,6 +302,8 @@ export class NotificationService {
       const { count, error } = await this.supabase
         .from('notifications')
         .select('*', { count: 'exact', head: true })
+        .eq('user_id', this.authService.currentUserValue?.id)
+        .in('data->>route', libraryRoutes)
         .eq('is_read', false);
 
       if (error) {
@@ -435,6 +326,8 @@ export class NotificationService {
       const { error } = await this.supabase
         .from('notifications')
         .update({ is_read: true })
+        .eq('user_id', this.authService.currentUserValue?.id)
+        .in('data->>route', libraryRoutes)
         .eq('id', notificationId);
 
       if (error) {
@@ -461,9 +354,11 @@ export class NotificationService {
         return false;
       }
 
-      const { error } = await this.supabase.rpc('mark_all_notifications_read', {
-        p_user_id: currentUser.id
-      });
+      const { error } = await this.supabase.from('notifications')
+        .update({ is_read: true })
+        .eq('user_id', currentUser.id)
+        .eq('is_read', false)
+        .in('data->>route', libraryRoutes);
 
       if (error) {
         console.error('❌ Error marking all as read:', error);
@@ -486,6 +381,8 @@ export class NotificationService {
       const { error } = await this.supabase
         .from('notifications')
         .delete()
+        .eq('user_id', this.authService.currentUserValue?.id)
+        .in('data->>route', libraryRoutes)
         .eq('id', notificationId);
 
       if (error) {
@@ -561,8 +458,9 @@ export class NotificationService {
           filter: `user_id=eq.${this.currentUserId}`
         },
         (payload: any) => {
-          console.log('📨 New notification received:', payload.new);
           const notification = payload.new as NotificationRecord;
+          if (!libraryRoutes.includes(notification.data?.route) ||
+              notification.user_id !== this.authService.currentUserValue?.id) return;
           
           // Show toast
           this.showNotification(
