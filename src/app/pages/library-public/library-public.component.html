@@ -1,229 +1,295 @@
-<div class="lib-page">
-
-  <!-- ══ HERO ══════════════════════════════════════════ -->
-  <header class="lib-hero">
-    <div class="hero-grid-line"></div>
-    <div class="hero-noise"></div>
-    <div class="hero-inner">
-
-      <nav class="hero-breadcrumb">
-        <a routerLink="/" class="bc-link">
-          <mat-icon>arrow_back</mat-icon>Library sign in
-        </a>
-        <mat-icon class="bc-sep">chevron_right</mat-icon>
-        <span>Suraksha Library</span>
+<div class="pub-page">
+  <!-- Sticky Top Navigation -->
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a routerLink="/library" class="brand">
+        <img src="/icon.png" alt="Suraksha Library" />
+        <span>Suraksha Library<small>Study. Focus. Achieve.</small></span>
+      </a>
+      <nav class="nav-links" aria-label="Library sections">
+        <a href="#tools">Free Tools</a>
+        <a href="#plans">Plans</a>
+        <a href="#facilities">Facilities</a>
+        <a href="#contact">Visit Us</a>
       </nav>
-
-      <div class="hero-body">
-        <div class="hero-left">
-          <span class="hero-kicker">
-            <span class="kicker-dot"></span>SURAKSHA LIBRARY
-          </span>
-          <h1 class="hero-h1">
-            Study Smart.<br>
-            <span class="hero-accent">Grow Faster.</span>
-          </h1>
-          <p class="hero-sub">
-            Premium study environment with digital library access, comfortable seating,
-            and everything a serious learner needs to achieve their goals.
-          </p>
-          <div class="hero-cta-row">
-            <button class="btn-primary" (click)="navigateToInquiry()">
-              <mat-icon>how_to_reg</mat-icon>Register for Membership
-            </button>
-            <button class="btn-ghost" (click)="navigateToResources()">
-              <mat-icon>import_contacts</mat-icon>Browse Digital Library
-            </button>
-          </div>
-        </div>
-
-        <div class="hero-right">
-          <div class="stat-grid">
-            <div class="stat-box">
-              <span class="stat-num">8+</span>
-              <span class="stat-label">Facilities</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-num">4</span>
-              <span class="stat-label">Plans Available</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-num">₹10</span>
-              <span class="stat-label">Daily Pass</span>
-            </div>
-            <div class="stat-box">
-              <span class="stat-num">7AM</span>
-              <span class="stat-label">Opens Daily</span>
-            </div>
-          </div>
-        </div>
+      <div class="nav-actions">
+        <button type="button" class="btn-outline" (click)="goToLogin()">
+          <mat-icon>login</mat-icon>
+          <span>Sign In</span>
+        </button>
+        <button type="button" class="btn-solid" (click)="navigateToInquiry()">
+          <mat-icon>how_to_reg</mat-icon>
+          <span>Register</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- ══ FACILITIES ════════════════════════════════════ -->
-  <section class="lib-section" id="facilities">
-    <div class="section-inner">
-      <div class="section-label">
-        <span class="label-line"></span>
-        <span>FACILITIES</span>
-      </div>
-      <h2 class="section-h2">Everything you need for focused study</h2>
-      <p class="section-sub">Designed to remove distractions, maximize productivity, and support long study hours.</p>
-    </div>
-    <div class="facilities-mosaic">
-      <div class="facility-card" *ngFor="let facility of facilities">
-        <div class="facility-icon">
-          <mat-icon>{{ facility.icon }}</mat-icon>
-        </div>
-        <h3>{{ facility.title }}</h3>
-        <p>{{ facility.description }}</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ PLANS ══════════════════════════════════════════ -->
-  <section class="lib-section lib-alt" id="plans">
-    <div class="lib-alt-inner">
-      <div class="section-inner">
-        <div class="section-label light">
-          <span class="label-line"></span>
-          <span>MEMBERSHIP PLANS</span>
-        </div>
-        <h2 class="section-h2 light">Choose the right plan for you</h2>
-        <p class="section-sub light">Flexible options from a single day to a full year — always best value.</p>
-      </div>
-      <div class="plans-grid">
-        <div class="plan-card" *ngFor="let plan of plans" [class.plan-popular]="plan.popular">
-          <div class="plan-popular-badge" *ngIf="plan.popular">MOST POPULAR</div>
-          <div class="plan-header">
-            <h3>{{ plan.name }}</h3>
-            <span class="plan-duration">{{ plan.duration }}</span>
-          </div>
-          <div class="plan-price">₹{{ plan.price }}</div>
-          <ul class="plan-features">
-            <li *ngFor="let feature of plan.features">
-              <mat-icon>check_circle</mat-icon>
-              <span>{{ feature }}</span>
-            </li>
-          </ul>
-          <button class="btn-plan" [class.btn-plan-accent]="plan.popular" (click)="navigateToInquiry()">
-            Select Plan
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="kicker">SURAKSHA LIBRARY 2.0 · SURIYAWAN, BHADOHI</span>
+        <h1>Study Smart.<br /><span>Focus Deeper.</span></h1>
+        <p>
+          Peaceful air-conditioned study hall with free online tools — Calendar, Smart Diary,
+          Calculator, Smart Clock, Mind Refresh games, Utility Hub, and Digital Resources — open to every learner.
+        </p>
+        <div class="hero-ctas">
+          <button type="button" class="btn-gold" (click)="navigateToInquiry()">
+            <mat-icon>how_to_reg</mat-icon>Register for Membership
+          </button>
+          <button type="button" class="btn-ghost" (click)="goToLogin()">
+            <mat-icon>login</mat-icon>Member Sign In
           </button>
         </div>
+        <p class="hero-flow">
+          Submit your registration online · Once approved by the library admin, sign in to your personal workspace.
+        </p>
       </div>
-      <div class="trial-note">
-        <mat-icon>local_offer</mat-icon>
-        <span>First-time visitors get a <strong>FREE Trial Day Pass!</strong></span>
+
+      <div class="hero-stats">
+        <div class="stat"><strong>Flexible</strong><span>Daily &amp; Long Plans</span></div>
+        <div class="stat"><strong>8+</strong><span>Facilities</span></div>
+        <div class="stat"><strong>17</strong><span>Free Tools</span></div>
+        <div class="stat"><strong>7AM–8PM</strong><span>Open Daily</span></div>
       </div>
     </div>
   </section>
 
-  <!-- ══ DIGITAL LIBRARY ════════════════════════════════ -->
-  <section class="lib-section" id="digital">
-    <div class="section-inner">
-      <div class="section-label">
-        <span class="label-line"></span>
-        <span>DIGITAL LIBRARY</span>
-      </div>
-      <h2 class="section-h2">Thousands of resources, online</h2>
-      <p class="section-sub">Competitive exam prep, academic books, reference materials, and more — in your digital library.</p>
+  <!-- Free Study Tools (No Login Required) -->
+  <section class="section" id="tools">
+    <div class="section-head">
+      <span class="eyebrow">FREE FOR EVERYONE · NO LOGIN NEEDED</span>
+      <h2>Start studying right now</h2>
+      <p>Use these tools freely on any device. Sign in anytime for your personal library account.</p>
     </div>
-    <div class="digital-categories">
-      <div class="category-chip"><mat-icon>auto_stories</mat-icon>Competitive Exams</div>
-      <div class="category-chip"><mat-icon>school</mat-icon>Academic Books</div>
-      <div class="category-chip"><mat-icon>description</mat-icon>Reference Materials</div>
-      <div class="category-chip"><mat-icon>history_edu</mat-icon>Previous Year Papers</div>
-      <div class="category-chip"><mat-icon>newspaper</mat-icon>Magazines &amp; Journals</div>
-    </div>
-    <div class="digital-cta">
-      <button class="btn-primary" (click)="navigateToResources()">
-        <mat-icon>search</mat-icon>Browse Books (Public Access)
-      </button>
-      <p class="login-note">
-        <mat-icon>info</mat-icon>
-        Login required to borrow books and access full member features
-      </p>
+
+    <div class="tools-grid">
+      <a routerLink="/library/calendar" class="tool-card">
+        <span class="tool-icon indigo"><mat-icon>calendar_today</mat-icon></span>
+        <h3>Study Calendar</h3>
+        <p>Plan revision sessions, exam dates, and repeating daily or weekly goals.</p>
+        <span class="tool-go">Open Calendar →</span>
+      </a>
+
+      <a routerLink="/library/diary" class="tool-card">
+        <span class="tool-icon pink"><mat-icon>auto_stories</mat-icon></span>
+        <h3>Smart Diary</h3>
+        <p>Write notes, pin key topics, search quickly, and keep your study log private.</p>
+        <span class="tool-go">Open Diary →</span>
+      </a>
+
+      <a routerLink="/library/calculator" class="tool-card">
+        <span class="tool-icon amber"><mat-icon>calculate</mat-icon></span>
+        <h3>Calculator</h3>
+        <p>Fast study calculator with memory keys, expressions, and saved history.</p>
+        <span class="tool-go">Open Calculator →</span>
+      </a>
+
+      <a routerLink="/library/clock" class="tool-card">
+        <span class="tool-icon cyan"><mat-icon>timer</mat-icon></span>
+        <h3>Smart Clock</h3>
+        <p>Stopwatch with lap tracking, countdown timer, world clock, and exam timer.</p>
+        <span class="tool-go">Open Smart Clock →</span>
+      </a>
+
+      <a routerLink="/library/games" class="tool-card">
+        <span class="tool-icon violet"><mat-icon>extension</mat-icon></span>
+        <h3>Mind Refresh</h3>
+        <p>Take quick brain breaks with Sudoku, 15-Puzzle, and Memory Match games.</p>
+        <span class="tool-go">Play Games →</span>
+      </a>
+
+      <a routerLink="/library/utilities" [queryParams]="{ tool: 'converter' }" class="tool-card">
+        <span class="tool-icon indigo"><mat-icon>swap_horiz</mat-icon></span>
+        <h3>Unit Converter</h3>
+        <p>Convert length, weight, temperature, area, data, speed, and time instantly.</p>
+        <span class="tool-go">Open Converter →</span>
+      </a>
+
+      <a routerLink="/library/utilities" [queryParams]="{ tool: 'scanner' }" class="tool-card">
+        <span class="tool-icon cyan"><mat-icon>document_scanner</mat-icon></span>
+        <h3>Document Scanner</h3>
+        <p>Capture notes or pages with B&amp;W filters, rotation, PNG/PDF export, and local save.</p>
+        <span class="tool-go">Open Scanner →</span>
+      </a>
+
+      <a routerLink="/library/utilities" [queryParams]="{ tool: 'pdf' }" class="tool-card">
+        <span class="tool-icon rose"><mat-icon>picture_as_pdf</mat-icon></span>
+        <h3>PDF Tools</h3>
+        <p>Convert images to PDF, merge multiple PDFs, or split pages offline.</p>
+        <span class="tool-go">Open PDF Tools →</span>
+      </a>
+
+      <a routerLink="/library/pdf-editor" class="tool-card">
+        <span class="tool-icon violet"><mat-icon>edit_document</mat-icon></span>
+        <h3>PDF Editor</h3>
+        <p>Add text, replace text (whiteout + type), highlight, draw, and sign PDFs offline.</p>
+        <span class="tool-go">Edit PDF →</span>
+      </a>
+
+      <a routerLink="/library/image-editor" class="tool-card">
+        <span class="tool-icon cyan"><mat-icon>tune</mat-icon></span>
+        <h3>Image Editor</h3>
+        <p>Compress photos to exact KB, crop passport size, resize, and add name &amp; date.</p>
+        <span class="tool-go">Edit Image →</span>
+      </a>
+
+      <a routerLink="/library/utilities" [queryParams]="{ tool: 'qr' }" class="tool-card">
+        <span class="tool-icon slate"><mat-icon>qr_code_2</mat-icon></span>
+        <h3>QR Codes</h3>
+        <p>Generate custom PNG QR codes or scan QR images right from your device.</p>
+        <span class="tool-go">Open QR Tools →</span>
+      </a>
+
+      <a routerLink="/library/utilities" [queryParams]="{ tool: 'ocr' }" class="tool-card">
+        <span class="tool-icon amber"><mat-icon>text_snippet</mat-icon></span>
+        <h3>OCR Text Extractor</h3>
+        <p>Extract editable English &amp; Hindi text from photos and save locally in SQLite.</p>
+        <span class="tool-go">Open OCR →</span>
+      </a>
+
+      <a routerLink="/library/age" class="tool-card">
+        <span class="tool-icon pink"><mat-icon>cake</mat-icon></span>
+        <h3>Age Calculator</h3>
+        <p>Exact age in years, months &amp; days with SSC / UPSC / NEET exam eligibility check.</p>
+        <span class="tool-go">Check Age →</span>
+      </a>
+
+      <a routerLink="/library/date-diff" class="tool-card">
+        <span class="tool-icon indigo"><mat-icon>date_range</mat-icon></span>
+        <h3>Date Difference</h3>
+        <p>Count days, weeks, and working days between dates or add/subtract study days.</p>
+        <span class="tool-go">Calculate Dates →</span>
+      </a>
+
+      <a routerLink="/library/dictionary" class="tool-card">
+        <span class="tool-icon amber"><mat-icon>translate</mat-icon></span>
+        <h3>English–Hindi Dictionary</h3>
+        <p>Offline bilingual dictionary with Word of the Day, audio, bookmarks &amp; custom words.</p>
+        <span class="tool-go">Open Dictionary →</span>
+      </a>
+
+      <a routerLink="/library/resume" class="tool-card">
+        <span class="tool-icon emerald"><mat-icon>description</mat-icon></span>
+        <h3>Resume Builder</h3>
+        <p>Build ATS-friendly resumes with live preview, SQLite drafts, and instant PDF export.</p>
+        <span class="tool-go">Build Resume →</span>
+      </a>
+
+      <a routerLink="/library/resources" class="tool-card">
+        <span class="tool-icon emerald"><mat-icon>menu_book</mat-icon></span>
+        <h3>Digital Resources</h3>
+        <p>Curated links for competitive exams, academics, coding, and previous papers.</p>
+        <span class="tool-go">Browse Resources →</span>
+      </a>
     </div>
   </section>
 
-  <!-- ══ WHY CHOOSE US ══════════════════════════════════ -->
-  <section class="lib-section lib-why" id="why">
-    <div class="section-inner">
-      <div class="section-label">
-        <span class="label-line"></span>
-        <span>WHY STUDENTS CHOOSE US</span>
-      </div>
-      <h2 class="section-h2">More than just a study hall</h2>
+  <!-- Membership Plans & Offers -->
+  <section class="section alt" id="plans">
+    <div class="section-head">
+      <span class="eyebrow">PLANS &amp; OFFERS</span>
+      <h2>Affordable plans made for students</h2>
+      <p>Flexible daily passes, half-day or full-day shifts, and special savings — contact us or register to get today's best offer.</p>
     </div>
-    <div class="why-mosaic">
-      <div class="why-card">
-        <div class="why-icon"><mat-icon>mood</mat-icon></div>
-        <h3>Peaceful Environment</h3>
-        <p>Completely noise-free zone for maximum concentration and deep focus.</p>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><mat-icon>schedule</mat-icon></div>
-        <h3>Flexible Timings</h3>
-        <p>Open 7 AM to 8 PM, seven days a week. No weekly off.</p>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><mat-icon>currency_rupee</mat-icon></div>
-        <h3>Affordable Pricing</h3>
-        <p>Best value for money — daily pass starts at just ₹10.</p>
-      </div>
-      <div class="why-card">
-        <div class="why-icon"><mat-icon>location_on</mat-icon></div>
-        <h3>Convenient Location</h3>
-        <p>Easily accessible with two-wheeler parking facility available.</p>
-      </div>
+
+    <div class="plans-grid">
+      <article class="plan-card" *ngFor="let plan of plans" [class.popular]="plan.popular">
+        <span class="popular-tag" *ngIf="plan.popular">MOST POPULAR</span>
+        <h3>{{ plan.name }}</h3>
+        <small>{{ plan.duration }}</small>
+        <div class="plan-tag">{{ plan.tag }}</div>
+        <ul>
+          <li *ngFor="let feature of plan.features">
+            <mat-icon>check_circle</mat-icon>
+            <span>{{ feature }}</span>
+          </li>
+        </ul>
+        <button
+          type="button"
+          [class.btn-solid]="!plan.popular"
+          [class.btn-gold]="plan.popular"
+          (click)="navigateToInquiry()"
+        >
+          Enquire / Register
+        </button>
+      </article>
+    </div>
+
+    <div class="offers-strip">
+      <article class="offer-item" *ngFor="let offer of offers">
+        <mat-icon>{{ offer.icon }}</mat-icon>
+        <div>
+          <strong>{{ offer.title }}</strong>
+          <p>{{ offer.desc }}</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="trial-pill">
+      <mat-icon>local_offer</mat-icon>
+      <span>First-time visitors get a <strong>FREE Trial Day Pass</strong> — ask at the desk for current seasonal offers!</span>
     </div>
   </section>
 
-  <!-- ══ CTA BAND ════════════════════════════════════════ -->
-  <section class="lib-cta-band">
-    <div class="cta-glow cta-glow-l"></div>
-    <div class="cta-glow cta-glow-r"></div>
-    <div class="cta-inner">
-      <div class="cta-label">
-        <span class="label-line-light"></span>
-        <span>VISIT US TODAY</span>
-      </div>
-      <h2>Start your study journey</h2>
-      <p>Register for membership, drop by for a free trial day, or reach us on WhatsApp.</p>
+  <!-- Facilities -->
+  <section class="section" id="facilities">
+    <div class="section-head">
+      <span class="eyebrow">FACILITIES</span>
+      <h2>Built for deep concentration</h2>
+      <p>Everything you need for comfortable, distraction-free study hours every day.</p>
+    </div>
+
+    <div class="facilities-grid">
+      <article class="facility-card" *ngFor="let facility of facilities">
+        <span class="facility-icon"><mat-icon>{{ facility.icon }}</mat-icon></span>
+        <h3>{{ facility.title }}</h3>
+        <p>{{ facility.description }}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Contact & Visit Band -->
+  <section class="contact-band" id="contact">
+    <div class="contact-inner">
+      <span class="eyebrow light">VISIT US TODAY</span>
+      <h2>Ready to join Suraksha Library?</h2>
+      <p>Submit a registration request online, visit for a free trial day, or message us on WhatsApp.</p>
+
       <div class="contact-grid">
-        <div class="contact-item">
+        <div>
           <mat-icon>location_on</mat-icon>
           <span>Near Union Bank, Mishra Bhawan, Mahajuda, Suriyawan, Bhadohi 221404</span>
         </div>
-        <div class="contact-item">
-          <mat-icon>access_time</mat-icon>
-          <span>7 AM – 8 PM · No weekly off</span>
+        <div>
+          <mat-icon>schedule</mat-icon>
+          <span>7 AM – 8 PM · Open every day</span>
         </div>
-        <div class="contact-item">
+        <div>
           <mat-icon>phone</mat-icon>
-          <span>+91 9506629814  ·  +91 8090272727</span>
+          <span>+91 9506629814 · +91 8090272727</span>
         </div>
-        <div class="contact-item">
+        <div>
           <mat-icon>email</mat-icon>
           <a href="mailto:surakshawalls@gmail.com">surakshawalls&#64;gmail.com</a>
         </div>
       </div>
-      <div class="cta-actions">
-        <button class="btn-cta-wa" (click)="contactWhatsApp()">
+
+      <div class="contact-actions">
+        <button type="button" class="btn-wa" (click)="contactWhatsApp()">
           <mat-icon>chat</mat-icon>Chat on WhatsApp
         </button>
-        <button class="btn-cta-call" (click)="callNow()">
+        <button type="button" class="btn-ghost" (click)="callNow()">
           <mat-icon>call</mat-icon>Call Now
         </button>
-        <button *ngIf="!isLoggedIn" class="btn-cta-login" (click)="goToLogin()">
-          <mat-icon>login</mat-icon>Student Login
+        <button type="button" class="btn-gold" (click)="navigateToInquiry()">
+          <mat-icon>how_to_reg</mat-icon>Register Now
         </button>
       </div>
     </div>
   </section>
 
-
-
+  <app-lib-footer></app-lib-footer>
 </div>
-<app-lib-footer></app-lib-footer>

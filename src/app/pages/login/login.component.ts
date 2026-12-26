@@ -1,34 +1,30 @@
-import { studyPreview } from '../../study-preview';
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { AuthService } from '../../services/auth.service';
+import { landing, AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
 export class LoginComponent {
-  readonly preview = studyPreview;
+
   email = '';
   password = '';
   loading = false;
   errorMessage = '';
 
   constructor(
-    private authService: AuthService,
-    private router: Router,
+    public authService: AuthService,
+    private router: Router, private route: ActivatedRoute,
     private cdr: ChangeDetectorRef
   ) {
-    // Redirect already authenticated users
-    if (this.authService.isLoggedIn) {
-      this.redirectBasedOnRole();
-    }
+
   }
 
   private validateLoginForm(): string | null {
@@ -44,7 +40,7 @@ export class LoginComponent {
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return 'Enter a valid email address, for example name@company.com.';
+      return 'Enter a valid email address, for example name@example.com.';
     }
 
     if (!password) {
@@ -97,6 +93,12 @@ export class LoginComponent {
   }
 
   private redirectBasedOnRole(): void {
-    this.router.navigate([this.authService.hasAccess('library') ? '/library-grid' : '/library']);
+    const target = this.route.snapshot.queryParamMap.get('next') || '';
+    const user = this.authService.currentUserValue;
+    const home = landing(user);
+    const prefix = this.authService.canEdit() ? '/admin/' : '/student/';
+    const needsOnboarding = !this.authService.canEdit() && !user?.profile.name;
+    const allowed = !needsOnboarding && target.startsWith(prefix) && !target.startsWith('//');
+    void this.router.navigateByUrl(allowed ? target : home, { replaceUrl: true });
   }
 }

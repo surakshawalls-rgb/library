@@ -1,26 +1,16 @@
 <!-- src/app/pages/library-expenses/library-expenses.component.html -->
 <div class="expenses-container-modern">
-  <!-- Header Section -->
-  <div class="header-section">
-    <div class="page-title">
-      <button mat-icon-button (click)="goBackToGrid()" class="back-button" matTooltip="Back to Grid">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <mat-icon>receipt_long</mat-icon>
-      <span>Library Expenses</span>
-    </div>
-    <div class="header-actions">
-      <button mat-raised-button color="accent" (click)="loadExpenses()">
+  <div class="sl-toolbar">
+    <h1 class="sl-page-title"><mat-icon>receipt_long</mat-icon>Expenses</h1>
+    <div class="sl-icon-actions">
+      <button type="button" class="sl-icon-btn" (click)="loadExpenses()" title="Refresh" aria-label="Refresh">
         <mat-icon>refresh</mat-icon>
-        Refresh
       </button>
-      <button mat-raised-button color="primary" (click)="exportToCSV()">
+      <button type="button" class="sl-icon-btn" (click)="exportToCSV()" title="Export CSV" aria-label="Export CSV">
         <mat-icon>file_download</mat-icon>
-        Export CSV
       </button>
-      <button mat-raised-button color="primary" (click)="openAddModal()">
+      <button type="button" class="sl-icon-btn primary" (click)="openAddModal()" title="Add expense" aria-label="Add expense">
         <mat-icon>add</mat-icon>
-        Add Expense
       </button>
     </div>
   </div>
@@ -258,4 +248,4 @@
 
 
 </div>
-<app-lib-footer></app-lib-footer>
+

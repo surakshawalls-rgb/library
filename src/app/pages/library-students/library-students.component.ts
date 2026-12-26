@@ -1,8 +1,8 @@
-﻿// src/app/pages/library-students/library-students.component.ts
-import { Component, OnInit, ChangeDetectorRef, ViewChild, HostListener } from '@angular/core';
+// src/app/pages/library-students/library-students.component.ts
+import { Component, OnInit, ChangeDetectorRef, ViewChild, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { MatSortModule, MatSort } from '@angular/material/sort';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
@@ -18,6 +18,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { LibraryService, LibraryStudent, LibrarySeat } from '../../services/library.service';
+import { PaymentService } from '../../core/payments/payment.service';
+import { rupeesToPaise } from '../../core/payments/razorpay.models';
 import { BreadcrumbComponent } from '../../components/breadcrumb/breadcrumb.component';
 import { LibFooterComponent } from '../../components/lib-footer/lib-footer.component';
 import { AuthService } from '../../services/auth.service';
@@ -253,6 +255,7 @@ export class LibraryStudentsComponent implements OnInit {
     private libraryService: LibraryService,
     private cdr: ChangeDetectorRef,
     private router: Router,
+    private route: ActivatedRoute,
     private dialog: MatDialog,
     private authService: AuthService
   ) {
@@ -276,6 +279,15 @@ export class LibraryStudentsComponent implements OnInit {
   async ngOnInit() {
     await this.loadStudents();
     await this.loadTodayAttendance();
+    const studentId = this.route.snapshot.paramMap.get('studentId');
+    if (studentId) {
+      const target = this.students.find((s) => s.id === studentId);
+      if (target) {
+        this.openProfileModal(target);
+      } else {
+        this.errorMessage = 'Student record not found.';
+      }
+    }
   }
 
   async loadStudents() {
@@ -534,6 +546,40 @@ export class LibraryStudentsComponent implements OnInit {
 
   getPendingPaymentAmount(student: LibraryStudent): number {
     return Number(student.pending_payment_amount || 0);
+  }
+
+  private paymentService = inject(PaymentService);
+
+  async collectViaRazorpay(student: LibraryStudent) {
+    if (!student.id || !this.isStudentPaymentPending(student)) return;
+    const seatInfo = this.studentSeatMap[student.id];
+    const pendingAmount = this.getPendingPaymentAmount(student);
+    if (pendingAmount < 1) {
+      this.errorMessage = `${student.name} has no valid pending amount for online payment.`;
+      setTimeout(() => (this.errorMessage = ''), 4000);
+      return;
+    }
+    const res = await this.paymentService.payWithRazorpay({
+      studentId: student.id,
+      studentName: student.name,
+      studentMobile: student.mobile,
+      amountPaise: rupeesToPaise(pendingAmount),
+      purpose: 'outstanding_fee',
+      description: `Pending fee — ${student.name}${seatInfo ? ' (Seat #' + seatInfo.seatNo + ')' : ''}`,
+      seatNo: seatInfo?.seatNo ?? null,
+      shiftType: seatInfo?.shiftTypeKey ?? null,
+    });
+    if (res?.payment_status === 'captured') {
+      this.successMessage = `✅ Razorpay payment verified! Receipt: ${res.receipt_number || 'issued'}`;
+      setTimeout(() => (this.successMessage = ''), 5000);
+      await this.loadStudents();
+    } else if (res?.payment_status === 'pending') {
+      this.successMessage = '⏳ Payment processing — check Payments page shortly.';
+      setTimeout(() => (this.successMessage = ''), 5000);
+    } else if (res?.payment_status === 'failed') {
+      this.errorMessage = res.message || 'Razorpay payment failed.';
+      setTimeout(() => (this.errorMessage = ''), 5000);
+    }
   }
 
   async markPendingPaymentReceived(student: LibraryStudent) {
@@ -1010,7 +1056,7 @@ export class LibraryStudentsComponent implements OnInit {
   }
 
   goBackToGrid() {
-    this.router.navigate(['/library-grid']);
+    this.router.navigate(['/admin/seats']);
   }
 }
 

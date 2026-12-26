@@ -1,5 +1,4 @@
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Injectable } from '@angular/core';
 import { User } from './auth.service';
 import { SupabaseService } from './supabase.service';
 
@@ -61,54 +60,12 @@ interface ListUsersResponse {
   providedIn: 'root',
 })
 export class AdminUserService {
-  private platformId = inject(PLATFORM_ID);
-  private readonly sessionStorageKey = 'supabaseSession';
-
   constructor(private supabase: SupabaseService) {}
 
-  private async getAuthHeaders(): Promise<Record<string, string>> {
-    if (!isPlatformBrowser(this.platformId)) {
-      return {};
-    }
-
-    const sessionJson = localStorage.getItem(this.sessionStorageKey);
-    if (!sessionJson) {
-      throw new Error('Session not found. Please login again.');
-    }
-
-    let parsed: { access_token?: string; refresh_token?: string };
-    try {
-      parsed = JSON.parse(sessionJson) as { access_token?: string; refresh_token?: string };
-    } catch {
-      localStorage.removeItem(this.sessionStorageKey);
-      throw new Error('Session is corrupted. Please login again.');
-    }
-
-    if (!parsed.refresh_token) {
-      localStorage.removeItem(this.sessionStorageKey);
-      throw new Error('Session is incomplete. Please login again.');
-    }
-
-    const { data, error } = await this.supabase.supabase.auth.refreshSession({
-      refresh_token: parsed.refresh_token,
-    });
-
-    if (error || !data.session?.access_token || !data.session?.refresh_token) {
-      localStorage.removeItem(this.sessionStorageKey);
-      throw new Error('Session expired. Please login again.');
-    }
-
-    localStorage.setItem(
-      this.sessionStorageKey,
-      JSON.stringify({
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token,
-      })
-    );
-
-    return {
-      Authorization: `Bearer ${data.session.access_token}`,
-    };
+  private async getAuthHeaders(){
+    const {data,error}=await this.supabase.supabase.auth.getSession();
+    if(error || !data.session) throw Error('Please sign in again.');
+    return {Authorization: 'Bearer '+data.session.access_token};
   }
 
   private async invoke<T>(body: Record<string, unknown>): Promise<T> {

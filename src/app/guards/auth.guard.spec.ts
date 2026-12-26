@@ -1,51 +1,54 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRouteSnapshot, RouterStateSnapshot, provideRouter } from '@angular/router';
 import { AuthService } from '../services/auth.service';
-import { adminGuard, authGuard, libraryGuard, loginGuard } from './auth.guard';
+import { workspaceGuard } from './auth.guard';
 
-describe('Staff route guards', () => {
-  const navigate = jasmine.createSpy('navigate');
-  function session(isLoggedIn: boolean, library: boolean, admin = false) {
-    navigate.calls.reset();
-    TestBed.configureTestingModule({ providers: [
-      { provide: Router, useValue: { navigate } },
-      { provide: AuthService, useValue: {
-        waitForInitialization: async () => {}, isLoggedIn,
-        hasAccess: (module: string) => library && module === 'library',
-        isAdmin: () => admin
-      }}
-    ] });
+describe('Workspace access', () => {
+  function guard(url: string, role: string | null, complete = true, adminOnly = false) {
+    const user = role ? { role, profile: { name: complete ? 'Example' : '' } } : null;
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: {
+            waitForInitialization: async () => {},
+            currentUserValue: user,
+            canEdit: () => role === 'editor' || role === 'su',
+            isAdmin: () => role === 'su',
+          },
+        },
+      ],
+    });
+    const route = {
+      routeConfig: { path: url.split('/').pop() },
+      data: { adminOnly },
+    } as unknown as ActivatedRouteSnapshot;
+    return TestBed.runInInjectionContext(() =>
+      workspaceGuard(route, { url } as RouterStateSnapshot)
+    );
   }
-
-  it('denies anonymous access to staff pages', async () => {
-    session(false, false);
-    for (const guard of [authGuard, libraryGuard, adminGuard]) {
-      expect(await TestBed.runInInjectionContext(guard)).toBeFalse();
-    }
-    expect(await TestBed.runInInjectionContext(loginGuard)).toBeTrue();
+  it('retains the requested private link for sign in', async () => {
+    expect(String(await guard('/student/profile', null))).toBe('/login?next=%2Fstudent%2Fprofile');
   });
-
-  it('avoids redirecting a non-library account back to the guarded grid', async () => {
-    session(true, false);
-    expect(await TestBed.runInInjectionContext(libraryGuard)).toBeFalse();
-    expect(await TestBed.runInInjectionContext(loginGuard)).toBeFalse();
-    expect(navigate.calls.mostRecent().args[0]).toEqual(['/library']);
+  it('keeps a student out of staff pages', async () => {
+    expect(String(await guard('/admin/seats', 'library_viewer'))).toBe('/student/home');
   });
-
-  it('allows library access without admin access', async () => {
-    session(true, true);
-    expect(await TestBed.runInInjectionContext(libraryGuard)).toBeTrue();
-    expect(await TestBed.runInInjectionContext(adminGuard)).toBeFalse();
+  it('redirects incomplete profiles', async () => {
+    expect(String(await guard('/student/calendar', 'viewer', false))).toBe('/student/onboarding');
   });
-
-  it('denies administrators without library access', async () => {
-    session(true, false, true);
-    expect(await TestBed.runInInjectionContext(adminGuard)).toBeFalse();
-    expect(navigate).toHaveBeenCalledWith(['/library']);
+  it('protects bulk messaging from editors', async () => {
+    expect(String(await guard('/admin/bulk-whatsapp', 'editor', true, true))).toBe(
+      '/admin/dashboard'
+    );
   });
-
-  it('allows administrators through the admin guard', async () => {
-    session(true, true, true);
-    expect(await TestBed.runInInjectionContext(adminGuard)).toBeTrue();
+  it('keeps a valid student deep link', async () => {
+    expect(await guard('/student/diary', 'viewer')).toBeTrue();
+  });
+  it('allows staff to open student detail route', async () => {
+    expect(await guard('/admin/students/abc-123', 'editor')).toBeTrue();
+  });
+  it('blocks students from bare /admin path', async () => {
+    expect(String(await guard('/admin', 'viewer'))).toBe('/student/home');
   });
 });

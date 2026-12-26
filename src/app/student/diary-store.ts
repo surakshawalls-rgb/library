@@ -85,6 +85,15 @@ export class DiaryStore {
       };
     });
   }
+  async remove(partition: string, id: string) {
+    const db = await this.db;
+    return new Promise<void>((resolve, reject) => {
+      const tx = db.transaction('notes', 'readwrite');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      tx.objectStore('notes').delete([partition, id]);
+    });
+  }
   async close() {
     (await this.db).close();
   }

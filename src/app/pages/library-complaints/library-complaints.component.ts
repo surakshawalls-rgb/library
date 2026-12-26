@@ -198,7 +198,7 @@ export class LibraryComplaintsComponent implements OnInit {
   }
 
   goBack() {
-    this.router.navigate(['/library-grid']);
+    this.router.navigate(['/admin/seats']);
   }
 
   private normalizeWhatsAppNumber(rawPhone: string): string | null {

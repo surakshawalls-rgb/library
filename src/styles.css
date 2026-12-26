@@ -52,6 +52,11 @@
   position: relative !important;
 }
 
+.registration-dialog .mat-mdc-dialog-surface {
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
 /* Date Picker Overlay - Must be above dialog */
 .mat-datepicker-popup {
   z-index: 10003 !important;
@@ -1532,4 +1537,456 @@ a {
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--sl-primary, #4f46e5);
   outline-offset: 3px;
+}
+
+/* =====================================================================
+   Suraksha Indigo 2.0 — Compact App-Native Toolbar & Unification Layer
+   Replaces bulky page banners & breadcrumbs with slim Android-first UI.
+   ===================================================================== */
+.sl-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--edge, #e2e8f0);
+  border-radius: 14px;
+  min-height: 52px;
+}
+
+.sl-page-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  font: 700 18px/1.2 var(--sl-font, Inter, system-ui, sans-serif) !important;
+  color: var(--ink, #0f172a) !important;
+  letter-spacing: -0.02em;
+}
+
+.sl-page-title :is(mat-icon, .material-icons) {
+  color: var(--accent, #4f46e5);
+  font-size: 21px;
+  width: 21px;
+  height: 21px;
+  line-height: 21px;
+}
+
+.sl-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font: 700 13px/1 var(--sl-font, Inter, system-ui, sans-serif);
+  background: var(--tint, #eef2ff);
+  color: var(--accent, #4f46e5);
+  white-space: nowrap;
+}
+
+.sl-chip :is(mat-icon, .material-icons) {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+}
+
+.sl-chip.ok {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.sl-chip.busy {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+}
+
+.sl-chip.neutral {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--ink, #0f172a);
+}
+
+.sl-icon-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.sl-icon-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--edge, #e2e8f0) !important;
+  background: var(--bg, #f8fafc) !important;
+  color: var(--ink, #0f172a) !important;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sl-icon-btn:hover:not(:disabled) {
+  background: var(--tint, #eef2ff) !important;
+  color: var(--accent, #4f46e5) !important;
+  border-color: var(--accent, #4f46e5) !important;
+}
+
+.sl-icon-btn.primary {
+  background: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+.sl-icon-btn.primary:hover:not(:disabled) {
+  background: #4338ca !important;
+}
+
+.sl-icon-btn.warn {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #b45309 !important;
+}
+
+.sl-icon-btn.active {
+  background: var(--tint, #eef2ff) !important;
+  border-color: #4f46e5 !important;
+  color: #4f46e5 !important;
+}
+
+.sl-icon-btn :is(mat-icon, .material-icons) {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+}
+
+/* Remove old forced padding above seat grid & workspace pages */
+sl-workspace .content {
+  background: var(--bg, #f8fafc);
+  color: var(--ink, #0f172a);
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, sans-serif);
+}
+
+sl-workspace .content :is(
+  .dashboard-container-modern,
+  .library-grid-container,
+  .students-container-modern,
+  .expenses-container-modern,
+  .complaints-container,
+  .requests-page,
+  .wa-container,
+  .digital-library-page,
+  .page-container
+) {
+  background: var(--bg, #f8fafc) !important;
+  color: var(--ink, #0f172a) !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, sans-serif) !important;
+  padding: 12px !important;
+}
+
+/* Override study.component .hero so it renders as a compact native toolbar everywhere */
+:is(sl-workspace, sl-public-shell) .sl-toolbar.hero {
+  background: var(--surface, #ffffff) !important;
+  color: var(--ink, #0f172a) !important;
+  padding: 10px 14px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--edge, #e2e8f0) !important;
+  box-shadow: none !important;
+}
+
+:is(sl-workspace, sl-public-shell) .sl-toolbar.hero h1 {
+  color: var(--ink, #0f172a) !important;
+  font-size: 18px !important;
+  margin: 0 !important;
+}
+
+/* Compact mobile fit */
+@media (max-width: 600px) {
+  .sl-toolbar {
+    padding: 8px 10px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+  .sl-chip {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .sl-icon-btn {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+  }
+}
+
+/* Unified light/dark card surfaces across all modules */
+sl-workspace .content :is(
+  mat-card,
+  .mat-mdc-card,
+  .stat-card-modern,
+  .card,
+  .table-container,
+  .mat-table-container,
+  .resource-card,
+  .category-card,
+  .filter-bar,
+  .search-bar,
+  .filters-card,
+  .summary-card
+) {
+  background: var(--surface, #ffffff) !important;
+  color: var(--ink, #0f172a) !important;
+  border-color: var(--edge, #e2e8f0) !important;
+  border-radius: 16px !important;
+}
+
+sl-workspace .content :is(mat-card, .mat-mdc-card) :is(h1, h2, h3, h4, .card-value, .mat-mdc-card-title) {
+  color: var(--ink, #0f172a) !important;
+}
+
+sl-workspace .content :is(mat-card, .mat-mdc-card) :is(.card-label, .card-subtext, .mat-mdc-card-subtitle) {
+  color: var(--muted, #475569) !important;
+}
+
+/* Unified dark-mode inputs, tables & legacy admin cards (explicit dark + system dark!) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sl-background: #0f172a;
+    --sl-surface: #1e293b;
+    --sl-ink: #f8fafc;
+    --sl-muted: #cbd5e1;
+    --sl-border: #334155;
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --bg-tertiary: #0f172a;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --border-color: #334155;
+  }
+  html, body {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+  }
+}
+
+/* Remove mobile edge gaps & double borders across admin pages */
+@media (max-width: 850px) {
+  sl-workspace .content :is(
+    .dashboard-container-modern,
+    .library-grid-container,
+    .students-container-modern,
+    .expenses-container-modern,
+    .complaints-container,
+    .requests-page,
+    .wa-container,
+    .digital-library-page,
+    .page-container
+  ) {
+    padding: 10px 10px 18px !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Explicit dark theme + system dark theme unification across ALL admin modules */
+sl-workspace .workspace[data-theme='dark'] :is(input, select, textarea, .form-input, .form-select, .form-textarea) {
+  background: var(--bg, #0f172a) !important;
+  color: var(--ink, #f8fafc) !important;
+  border-color: var(--edge, #334155) !important;
+  color-scheme: dark;
+}
+sl-workspace .workspace[data-theme='dark'] :is(label, .filter-label, .field-label, .stat-label, .detail-label, .complaint-detail label) {
+  color: var(--muted, #cbd5e1) !important;
+}
+sl-workspace .workspace[data-theme='dark'] :is(table, thead, tbody, .mat-mdc-table, tr, th, td, .mat-mdc-row, .mat-mdc-header-row) {
+  background: var(--surface, #1e293b) !important;
+  color: var(--ink, #f8fafc) !important;
+  border-color: var(--edge, #334155) !important;
+}
+sl-workspace .workspace[data-theme='dark'] :is(
+  .stat-card, .stat-card.active, .stat-card.pending.active, .stat-card.resolved.active, .stat-card.dismissed.active,
+  .request-card, .complaint-card, .empty-state, .filter-btn:not(.active),
+  .detail-item, .student-card, .expense-card, .legend, .summary-box,
+  .mat-mdc-card-content, .header, .page-header, .filters-section, .complaints-list,
+  .info-row, .meta-row, .card-body, .card-header, .card-footer
+) {
+  background: var(--surface, #1e293b) !important;
+  color: var(--ink, #f8fafc) !important;
+  border-color: var(--edge, #334155) !important;
+}
+sl-workspace .workspace[data-theme='dark'] .stat-card.pending.active {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: #f59e0b !important;
+}
+sl-workspace .workspace[data-theme='dark'] .stat-card.resolved.active {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: #10b981 !important;
+}
+sl-workspace .workspace[data-theme='dark'] :is(.seat-box, .seat-card) {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+sl-workspace .workspace[data-theme='dark'] :is(.seat-box.free, .seat-box.empty, .seat-card.free, .seat-card.empty) {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: #10b981 !important;
+}
+sl-workspace .workspace[data-theme='dark'] :is(.seat-box, .seat-card) :is(.seat-number, .seat-no, .student-name, span, div, p) {
+  color: #f8fafc !important;
+}
+sl-workspace .workspace[data-theme='dark'] :is(.stat-card, .request-card, .complaint-card, .empty-state) :is(h1, h2, h3, h4, p, span, div, strong, .stat-value, .detail-value) {
+  color: var(--ink, #f8fafc) !important;
+}
+sl-workspace .workspace[data-theme='dark'] :is(.stat-card, .request-card, .complaint-card, .empty-state) :is(.stat-label, small, .muted, .text-muted) {
+  color: var(--muted, #cbd5e1) !important;
+}
+sl-workspace .workspace[data-theme='dark'] .complaint-card .status-badge,
+sl-workspace .workspace[data-theme='dark'] .status-badge.pending {
+  color: #0f172a !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  sl-workspace .workspace[data-theme='system'] :is(input, select, textarea, .form-input, .form-select, .form-textarea) {
+    background: var(--bg, #0f172a) !important;
+    color: var(--ink, #f8fafc) !important;
+    border-color: var(--edge, #334155) !important;
+    color-scheme: dark;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(label, .filter-label, .field-label, .stat-label, .detail-label, .complaint-detail label) {
+    color: var(--muted, #cbd5e1) !important;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(table, thead, tbody, .mat-mdc-table, tr, th, td, .mat-mdc-row, .mat-mdc-header-row) {
+    background: var(--surface, #1e293b) !important;
+    color: var(--ink, #f8fafc) !important;
+    border-color: var(--edge, #334155) !important;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(
+    .stat-card, .stat-card.active, .stat-card.pending.active, .stat-card.resolved.active, .stat-card.dismissed.active,
+    .request-card, .complaint-card, .empty-state, .filter-btn:not(.active),
+    .detail-item, .student-card, .expense-card, .legend, .summary-box,
+    .mat-mdc-card-content, .header, .page-header, .filters-section, .complaints-list,
+    .info-row, .meta-row, .card-body, .card-header, .card-footer
+  ) {
+    background: var(--surface, #1e293b) !important;
+    color: var(--ink, #f8fafc) !important;
+    border-color: var(--edge, #334155) !important;
+  }
+  sl-workspace .workspace[data-theme='system'] .stat-card.pending.active {
+    background: rgba(245, 158, 11, 0.14) !important;
+    border-color: #f59e0b !important;
+  }
+  sl-workspace .workspace[data-theme='system'] .stat-card.resolved.active {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: #10b981 !important;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(.seat-box, .seat-card) {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(.seat-box.free, .seat-box.empty, .seat-card.free, .seat-card.empty) {
+    background: rgba(16, 185, 129, 0.14) !important;
+    border-color: #10b981 !important;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(.seat-box, .seat-card) :is(.seat-number, .seat-no, .student-name, span, div, p) {
+    color: #f8fafc !important;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(.stat-card, .request-card, .complaint-card, .empty-state) :is(h1, h2, h3, h4, p, span, div, strong, .stat-value, .detail-value) {
+    color: var(--ink, #f8fafc) !important;
+  }
+  sl-workspace .workspace[data-theme='system'] :is(.stat-card, .request-card, .complaint-card, .empty-state) :is(.stat-label, small, .muted, .text-muted) {
+    color: var(--muted, #cbd5e1) !important;
+  }
+  sl-workspace .workspace[data-theme='system'] .complaint-card .status-badge,
+  sl-workspace .workspace[data-theme='system'] .status-badge.pending {
+    color: #0f172a !important;
+  }
+}
+
+/* Fix mobile Expenses KPI cards padding & width */
+@media (max-width: 768px) {
+  sl-workspace .expenses-container-modern .stats-grid-modern {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  sl-workspace .expenses-container-modern .stat-card-modern {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 14px 16px !important;
+    box-sizing: border-box !important;
+  }
+  sl-workspace .expenses-container-modern .stat-card-modern .mat-mdc-card {
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Force consistent Suraksha Indigo theme on Material selects & form fields */
+sl-workspace .content :is(.mat-mdc-select-value-text, .mat-mdc-floating-label, .mat-mdc-input-element) {
+  color: var(--ink, #0f172a) !important;
+}
+sl-workspace .content .mdc-text-field--filled,
+sl-workspace .content .mdc-text-field--outlined {
+  background: var(--bg, #f8fafc) !important;
+}
+/* Ensure seat expiry badges never float over workspace nav/header */
+sl-workspace .library-grid-container .days-badge,
+sl-workspace .library-grid-container .expiry-badge,
+sl-workspace .library-grid-container .seat-badge {
+  z-index: 5 !important;
+}
+
+/* Fix BookMyShow pink focus outline lingering in shared-styles */
+input:focus, select:focus, textarea:focus,
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--sl-primary, #4f46e5) !important;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
+}
+
+/* Unified primary Indigo buttons */
+sl-workspace .content .btn-primary {
+  background: var(--sl-primary, #4f46e5) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+}
+
+sl-workspace .content .btn-primary:hover:not(:disabled) {
+  background: var(--sl-primary-hover, #4338ca) !important;
+}
+
+/* Keep breadcrumb compact & theme-aware */
+sl-workspace .breadcrumb-active {
+  color: var(--muted, #475569) !important;
+}
+sl-workspace .breadcrumb-link {
+  color: var(--accent, #4f46e5) !important;
+}
+
+/* Ensure header-stats cards inside dark banners keep readable text */
+sl-workspace .library-grid-container > .header .stat-card {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+sl-workspace .library-grid-container > .header .stat-card :is(.stat-label, .stat-value, mat-icon) {
+  color: #ffffff !important;
 }

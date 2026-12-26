@@ -1,14 +1,31 @@
-import { Component, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { AuthService } from '../../services/auth.service';
+import { AuthService, landing } from '../../services/auth.service';
 
 @Component({
   selector: 'app-lib-footer',
   standalone: true,
   imports: [CommonModule, MatIconModule, RouterLink],
   template: `
+    <footer class="compact-footer" *ngIf="compact; else fullFooter">
+      <div class="compact-inner">
+        <span class="compact-brand">
+          <img src="/icon.png" alt="" />
+          <span>© {{ currentYear }} Suraksha Library</span>
+        </span>
+        <nav class="compact-links" aria-label="Footer">
+          <a [routerLink]="workspaceHome" *ngIf="auth.isLoggedIn">Workspace</a>
+          <a [routerLink]="auth.canEdit() ? '/admin/resources' : '/student/resources'" *ngIf="auth.isLoggedIn">Resources</a>
+          <a [routerLink]="auth.canEdit() ? '/admin/payments' : '/student/fees'" *ngIf="auth.isLoggedIn">
+            {{ auth.canEdit() ? 'Payments' : 'Fees' }}
+          </a>
+          <a routerLink="/library">Library Info</a>
+        </nav>
+      </div>
+    </footer>
+    <ng-template #fullFooter>
     <footer class="lib-footer">
       <div class="footer-inner">
 
@@ -23,57 +40,10 @@ import { AuthService } from '../../services/auth.service';
         </div>
 
         <div class="footer-links">
-          <!-- Always visible to everyone -->
-          <a routerLink="/library" class="footer-link">
-            <mat-icon>home</mat-icon>Library Home
-          </a>
-          <a routerLink="/library-grid" class="footer-link">
-            <mat-icon>view_module</mat-icon>Seat Grid
-          </a>
-
-          <!-- Admin/Manager: clickable. Student: disabled with tooltip -->
-          <ng-container *ngIf="!isStudent; else dashboardDisabled">
-            <a routerLink="/library-dashboard" class="footer-link">
-              <mat-icon>dashboard</mat-icon>Dashboard
-            </a>
-          </ng-container>
-          <ng-template #dashboardDisabled>
-            <span class="footer-link footer-link--disabled"
-                  title="Students are not allowed to access this section">
-              <mat-icon>dashboard</mat-icon>Dashboard
-              <mat-icon class="lock-icon">lock</mat-icon>
-            </span>
-          </ng-template>
-
-          <ng-container *ngIf="!isStudent; else studentsDisabled">
-            <a routerLink="/library-students" class="footer-link">
-              <mat-icon>school</mat-icon>Students
-            </a>
-          </ng-container>
-          <ng-template #studentsDisabled>
-            <span class="footer-link footer-link--disabled"
-                  title="Students are not allowed to access this section">
-              <mat-icon>school</mat-icon>Students
-              <mat-icon class="lock-icon">lock</mat-icon>
-            </span>
-          </ng-template>
-
-          <!-- Student-only quick links -->
-          <ng-container *ngIf="isStudent">
-            <div class="student-links-divider"></div>
-            <a routerLink="/library" class="footer-link footer-link--student">
-              <mat-icon>how_to_reg</mat-icon>Mark My Attendance
-            </a>
-            <a routerLink="/library-complaints" class="footer-link footer-link--student">
-              <mat-icon>report_problem</mat-icon>Lodge Complaint
-            </a>
-            <a routerLink="/library/resources" class="footer-link footer-link--student">
-              <mat-icon>auto_stories</mat-icon>Library Resources
-            </a>
-            <button type="button" (click)="reload()" class="footer-link footer-link--student footer-link--refresh">
-              <mat-icon>refresh</mat-icon>Refresh
-            </button>
-          </ng-container>
+          <a routerLink="/library" class="footer-link">Library information</a>
+          <a *ngIf="auth.isLoggedIn" [routerLink]="workspaceHome" class="footer-link">My workspace</a>
+          <a *ngIf="!auth.isLoggedIn" routerLink="/login" class="footer-link">Sign in</a>
+          <a routerLink="/library/resources" class="footer-link">Library resources</a>
         </div>
 
         <div class="footer-contact">
@@ -97,6 +67,7 @@ import { AuthService } from '../../services/auth.service';
         <span>© {{ currentYear }} Suraksha Library · All rights reserved</span>
       </div>
     </footer>
+    </ng-template>
   `,
   styles: [`
     .lib-footer {
@@ -255,6 +226,53 @@ import { AuthService } from '../../services/auth.service';
       flex-shrink: 0;
     }
 
+    /* Compact workspace footer */
+    .compact-footer {
+      border-top: 1px solid var(--edge, var(--sl-border, #e2e8f0));
+      background: var(--surface, var(--sl-surface, #ffffff));
+      color: var(--muted, var(--sl-muted, #64748b));
+      font-family: var(--sl-font, Inter, system-ui, sans-serif);
+      padding: 12px clamp(16px, 3vw, 32px);
+    }
+    .compact-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 13px;
+    }
+    .compact-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--ink, var(--sl-ink, #0f172a));
+    }
+    .compact-brand img {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+    }
+    .compact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      align-items: center;
+    }
+    .compact-links a {
+      color: var(--muted, var(--sl-muted, #64748b));
+      font-weight: 500;
+      text-decoration: none;
+      padding: 4px 2px;
+    }
+    .compact-links a:hover {
+      color: var(--accent, var(--sl-primary, #4f46e5));
+      text-decoration: underline;
+    }
+
     /* Bottom bar */
     .footer-bottom {
       border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -278,14 +296,12 @@ import { AuthService } from '../../services/auth.service';
   `]
 })
 export class LibFooterComponent {
-  private auth = inject(AuthService);
+  readonly auth = inject(AuthService);
+  @Input() compact = false;
   currentYear = new Date().getFullYear();
 
-  get isStudent(): boolean {
-    return this.auth.isLibraryViewer();
+  get workspaceHome(): string {
+    return landing(this.auth.currentUserValue);
   }
 
-  reload(): void {
-    window.location.reload();
-  }
 }

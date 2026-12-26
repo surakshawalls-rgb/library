@@ -1,23 +1,13 @@
 <!-- src/app/pages/library-students/library-students.component.html -->
-<app-breadcrumb></app-breadcrumb>
 <div class="students-container-modern">
-  <!-- Header Section -->
-  <div class="header-section">
-    <div class="page-title">
-      <button mat-icon-button (click)="goBackToGrid()" class="back-button" matTooltip="Back to Grid">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
-      <mat-icon>school</mat-icon>
-      <span>Library Students</span>
-    </div>
-    <div class="header-actions">
-      <button mat-raised-button color="accent" (click)="loadStudents()">
+  <div class="sl-toolbar">
+    <h1 class="sl-page-title"><mat-icon>groups</mat-icon>Students</h1>
+    <div class="sl-icon-actions">
+      <button type="button" class="sl-icon-btn" (click)="loadStudents()" title="Refresh" aria-label="Refresh">
         <mat-icon>refresh</mat-icon>
-        Refresh
       </button>
-      <button mat-raised-button color="primary" (click)="openAddModal()">
+      <button type="button" class="sl-icon-btn primary" (click)="openAddModal()" title="Add student" aria-label="Add student">
         <mat-icon>person_add</mat-icon>
-        Add Student
       </button>
     </div>
   </div>
@@ -193,6 +183,15 @@
                     color="primary"
                     (click)="openPaymentHistory(student)">
               <mat-icon>payments</mat-icon>
+            </button>
+
+            <button mat-icon-button
+                    *ngIf="isStudentPaymentPending(student)"
+                    matTooltip="Collect Pending Fee Online (Razorpay)"
+                    color="primary"
+                    aria-label="Pay via Razorpay"
+                    (click)="collectViaRazorpay(student)">
+              <mat-icon>lock</mat-icon>
             </button>
 
                 <button mat-icon-button
@@ -429,4 +428,4 @@
   <!-- Profile Actions Bottom Left (removed: handled by dialogs) -->
 
   <!-- Footer only when all modals/dialogs are closed -->
-  <app-lib-footer *ngIf="!showAddModal && !showChangeSeatModal && !showProfileModal && !showAddShiftModal"></app-lib-footer>
+  

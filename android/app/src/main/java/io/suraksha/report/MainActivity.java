@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.webkit.JavascriptInterface;
+import androidx.appcompat.app.AlertDialog;
 import com.getcapacitor.BridgeActivity;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -18,6 +20,7 @@ public class MainActivity extends BridgeActivity {
     private static final String TAG = "MainActivity";
     private int tokenRetryCount = 0;
     private static final int MAX_RETRIES = 5;
+    private AlertDialog exitDialog;
     
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -39,6 +42,11 @@ public class MainActivity extends BridgeActivity {
         }
         Log.e("SURAKSHA", "✅ Google Play Services available - code: " + resultCode);
         
+        // Register lightweight native exit confirmation dialog bridge
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new ExitBridge(), "SurakshaExit");
+        }
+
         // Firebase is auto-initialized by FirebaseInitProvider
         // Token retrieval will be handled by Capacitor PushNotifications plugin
         Log.e("SURAKSHA", "✅ MainActivity onCreate complete - Firebase initialized");
@@ -81,6 +89,33 @@ public class MainActivity extends BridgeActivity {
         }
     }
     
+    private class ExitBridge {
+        @JavascriptInterface
+        public void confirmExit() {
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (exitDialog != null && exitDialog.isShowing()) {
+                    exitDialog.dismiss();
+                    return;
+                }
+                exitDialog = new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Exit Suraksha Library?")
+                    .setMessage("Do you want to exit from Suraksha Library?")
+                    .setCancelable(true)
+                    .setNegativeButton("No, Stay", (dialog, which) -> dialog.dismiss())
+                    .setPositiveButton("Yes, Exit", (dialog, which) -> {
+                        dialog.dismiss();
+                        finish();
+                    })
+                    .setOnDismissListener(dialog -> exitDialog = null)
+                    .create();
+                exitDialog.show();
+            });
+        }
+    }
+
     private void attemptGetToken() {
         tokenRetryCount++;
         Log.e("SURAKSHA", "📱 Attempt " + tokenRetryCount + "/" + MAX_RETRIES + " - Getting FCM token...");

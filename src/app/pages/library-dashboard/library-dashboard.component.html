@@ -1,22 +1,13 @@
 <!-- src/app/pages/library-dashboard/library-dashboard.component.html -->
-<app-breadcrumb></app-breadcrumb>
 <div class="dashboard-container-modern">
-  <!-- Header -->
-  <div class="dashboard-header">
-    <div class="header-content">
-      <div class="header-left">
-        <button mat-icon-button (click)="goBackToGrid()" class="back-button" matTooltip="Back to Grid">
-          <mat-icon>arrow_back</mat-icon>
-        </button>
-        <h1 class="page-title">
-          <mat-icon>dashboard</mat-icon>
-          Library Dashboard
-        </h1>
-        <p class="page-subtitle">Real-time overview of library operations</p>
-      </div>
-      <button mat-raised-button color="primary" (click)="loadDashboardData()">
+  <div class="sl-toolbar">
+    <h1 class="sl-page-title"><mat-icon>dashboard</mat-icon>Dashboard</h1>
+    <div class="sl-icon-actions">
+      <button type="button" class="sl-icon-btn" (click)="goBackToGrid()" title="Seats" aria-label="Seats">
+        <mat-icon>event_seat</mat-icon>
+      </button>
+      <button type="button" class="sl-icon-btn primary" (click)="loadDashboardData()" title="Refresh" aria-label="Refresh">
         <mat-icon>refresh</mat-icon>
-        Refresh
       </button>
     </div>
   </div>
@@ -413,4 +404,4 @@
 
 
 </div>
-<app-lib-footer></app-lib-footer>
+

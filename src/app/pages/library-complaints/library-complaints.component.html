@@ -1,12 +1,11 @@
 <div class="complaints-container">
-  <div class="header">
-    <button mat-icon-button (click)="goBack()" class="back-button">
-      <mat-icon>arrow_back</mat-icon>
-    </button>
-    <h2><mat-icon style="vertical-align:middle;margin-right:6px">report_problem</mat-icon> Library Complaints Management</h2>
-    <button mat-raised-button color="primary" (click)="loadComplaints()">
-      <mat-icon>refresh</mat-icon> Refresh
-    </button>
+  <div class="sl-toolbar">
+    <h1 class="sl-page-title"><mat-icon>forum</mat-icon>Complaints</h1>
+    <div class="sl-icon-actions">
+      <button type="button" class="sl-icon-btn primary" (click)="loadComplaints()" title="Refresh" aria-label="Refresh">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
   </div>
 
   <div class="stats-bar">
@@ -251,4 +250,4 @@
 
 
 </div>
-<app-lib-footer></app-lib-footer>
+

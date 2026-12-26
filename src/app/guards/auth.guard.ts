@@ -1,74 +1,25 @@
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService, landing } from '../services/auth.service';
 
-export const authGuard = () => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-
-  return authService.waitForInitialization().then(() => {
-    if (authService.isLoggedIn) {
-      return true;
-    }
-
-    router.navigate(['/']);
-    return false;
-  });
+export const loginGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService),
+    router = inject(Router);
+  if (!auth.locked) await auth.waitForInitialization();
+  return auth.isLoggedIn ? router.parseUrl(landing(auth.currentUserValue)) : true;
 };
 
-export const loginGuard = () => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-
-  return authService.waitForInitialization().then(() => {
-    if (!authService.isLoggedIn) {
-      return true;
-    }
-
-    router.navigate([authService.hasAccess('library') ? '/library-grid' : '/library']);
-    return false;
-  });
-};
-
-export const libraryGuard = () => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-
-  return authService.waitForInitialization().then(() => {
-    if (!authService.isLoggedIn) {
-      router.navigate(['/']);
-      return false;
-    }
-
-    if (authService.hasAccess('library')) {
-      return true;
-    }
-
-    router.navigate(['/']);
-    return false;
-  });
-};
-
-export const adminGuard = () => {
-  const authService = inject(AuthService);
-  const router = inject(Router);
-
-  return authService.waitForInitialization().then(() => {
-    if (!authService.isLoggedIn) {
-      router.navigate(['/']);
-      return false;
-    }
-
-    if (!authService.hasAccess('library')) {
-      router.navigate(['/library']);
-      return false;
-    }
-
-    if (authService.isAdmin()) {
-      return true;
-    }
-
-    router.navigate(['/library-grid']);
-    return false;
-  });
+export const workspaceGuard: CanActivateFn = async (route, state) => {
+  const auth = inject(AuthService),
+    router = inject(Router);
+  await auth.waitForInitialization();
+  const user = auth.currentUserValue;
+  if (!user) return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
+  const home = landing(user);
+  const admin = state.url === '/admin' || state.url.startsWith('/admin/') || state.url.startsWith('/admin?');
+  if (admin !== auth.canEdit() || (route.data['adminOnly'] && !auth.isAdmin()))
+    return router.parseUrl(home);
+  if (!admin && (route.routeConfig?.path === 'onboarding') !== !user.profile.name)
+    return router.parseUrl(home);
+  return true;
 };

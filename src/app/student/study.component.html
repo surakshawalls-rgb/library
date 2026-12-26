@@ -1,13 +1,20 @@
-﻿<header>
-  <a class="brand" routerLink="/"><img src="/icon.png" alt="">Suraksha Library</a>
-  <nav><a *ngFor="let tab of tabs" [routerLink]="['/study',tab]" [attr.aria-current]="page===tab?'page':null">{{tab | titlecase}}</a></nav>
-</header>
-<main *ngIf="ready">
-  <section class="hero">
-    <div><small>STUDENT TOOLS &nbsp; / &nbsp; 2.0</small><h1>{{page==='diary'?'Smart Diary':(page|titlecase)}}</h1></div>
-    <button class="gold" *ngIf="page!=='calculator'" (click)="folder='notes';edit()">+ New {{calendar?'event':'note'}}</button>
-  </section>
-  <p class="hint">{{partition==='guest'?'Guest · Shared with anyone using this browser.':'Personal · This browser only.'}} Saved locally. No cloud sync.</p>
+<main *ngIf="ready" [class.calc-main]="page==='calculator'">
+  <div class="sl-toolbar hero" *ngIf="page!=='calculator'">
+    <h1 class="sl-page-title">
+      <span class="material-icons">{{calendar?'calendar_today':'auto_stories'}}</span>
+      {{page==='diary'?'Smart Diary':(page|titlecase)}}
+    </h1>
+    <button
+      type="button"
+      class="sl-icon-btn primary"
+      (click)="folder='notes';edit()"
+      [title]="'New ' + (calendar?'event':'note')"
+      [attr.aria-label]="'+ New ' + (calendar?'event':'note')"
+    >
+      <span class="material-icons">add</span>
+    </button>
+  </div>
+  <p class="hint" *ngIf="page!=='calculator'">{{ isPublic ? 'Free tool · Saved privately on this device.' : 'Private to your account · Saved to your personal profile.' }}</p>
   <p role="status" *ngIf="message && !draft">{{message}}</p>
   <div *ngIf="page!=='calculator';else calculator" [class.split]="calendar">
     <section class="card" *ngIf="calendar">
@@ -35,15 +42,31 @@
         <h2>{{search?'No matches':folder!=='notes'?'Nothing here':calendar?'No events on this day':'Your diary is empty'}}</h2>
         <button *ngIf="!search && folder==='notes'" (click)="edit()">+ Add {{calendar?'an event':'a note'}}</button>
       </div>
-      <article *ngFor="let n of list">
-        <small>{{n.content.pinned?'★ ':''}}{{n.content.schedule?.time || (n.updated|date:'d MMM, h:mm a')}} {{n.content.tags}}</small>
-        <h3>{{n.content.title}}</h3><p>{{n.content.blocks[0].text}}</p>
-        <div class="actions">
-          <button (click)="edit(n)">Edit</button>
-          <button *ngIf="folder==='notes'" (click)="save(n,'archive')">Archive</button>
-          <button *ngIf="folder!=='notes'" (click)="save(n,'notes')">Restore</button>
-          <button *ngIf="folder!=='trash'" (click)="save(n,'trash')">Trash</button>
+      <article class="note-item" *ngFor="let n of list">
+        <div class="note-item-head">
+          <div class="note-item-meta">
+            <small>{{n.content.pinned?'★ ':''}}{{n.content.schedule?.time || (n.updated|date:'d MMM, h:mm a')}} {{n.content.tags}}</small>
+            <h3>{{n.content.title}}</h3>
+          </div>
+          <div class="note-icons">
+            <button type="button" class="icon-act" (click)="edit(n)" title="Edit" aria-label="Edit">
+              <span class="material-icons">edit</span>
+            </button>
+            <button *ngIf="folder==='notes'" type="button" class="icon-act" (click)="save(n,'archive')" title="Archive" aria-label="Archive">
+              <span class="material-icons">archive</span>
+            </button>
+            <button *ngIf="folder!=='notes'" type="button" class="icon-act" (click)="save(n,'notes')" title="Restore" aria-label="Restore">
+              <span class="material-icons">restore_from_trash</span>
+            </button>
+            <button *ngIf="folder!=='trash'" type="button" class="icon-act danger" (click)="save(n,'trash')" title="Move to Trash" aria-label="Trash">
+              <span class="material-icons">delete_outline</span>
+            </button>
+            <button *ngIf="folder==='trash'" type="button" class="icon-act danger" (click)="deleteForever(n)" title="Delete permanently" aria-label="Delete permanently">
+              <span class="material-icons">delete_forever</span>
+            </button>
+          </div>
         </div>
+        <p>{{n.content.blocks[0].text}}</p>
       </article>
     </section>
   </div>

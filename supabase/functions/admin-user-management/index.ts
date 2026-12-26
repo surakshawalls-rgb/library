@@ -332,9 +332,13 @@ async function requireAdmin(req: Request): Promise<
     };
   }
 
-  const metadata = getUserMetadata(data.user as unknown as { user_metadata?: unknown });
-  const role = normalizeRole(metadata.role);
-  const modules = parseModules(metadata.modules) ?? [];
+  // A library administrator may provision students, never administer unrelated apps.
+  const claims = data.user.app_metadata;
+  const role = normalizeRole(claims.library_role);
+  if (claims.library_suspended || !LIBRARY_STUDENT_PROVISION_ROLES.has(role)) {
+    return { error: json(403, { success: false, error: 'Verified library role required.' }) };
+  }
+  const modules: AppModule[] = ['library'];
 
   return {
     requester: data.user as unknown as Record<string, unknown>,
@@ -365,7 +369,7 @@ async function requireAuthorizedUser(
     return authResult;
   }
 
-  if (!ADMIN_ROLES.has(authResult.role)) {
+  if (!ADMIN_ROLES.has(authResult.role) || (authResult.requester.app_metadata as Record<string, unknown>)?.platform_admin !== true) {
     return {
       error: json(403, {
         success: false,

@@ -1,55 +1,41 @@
-import { TestBed } from '@angular/core/testing';
-import { AuthService } from './auth.service';
-import { SupabaseService } from './supabase.service';
+import { User } from '@supabase/supabase-js';
+import { identity, landing, managementRoles } from './auth.service';
 import { libraryDestination } from './library-notification-routes';
 
-describe('Library access', () => {
-  const auth = {
-    getSession: async () => ({ data: { session: null }, error: null }),
-    onAuthStateChange: () => {},
-    signInWithPassword: jasmine.createSpy(),
-    signOut: jasmine.createSpy()
-  };
-  let service: AuthService;
-
-  beforeEach(async () => {
-    auth.signOut.calls.reset();
-    TestBed.configureTestingModule({ providers: [
-      { provide: SupabaseService, useValue: { supabase: { auth } } }
-    ] });
-    service = TestBed.inject(AuthService);
-    await service.waitForInitialization();
-  });
-
-  afterEach(() => localStorage.removeItem('currentUser'));
-
-  function login(modules?: string[]) {
-    auth.signInWithPassword.and.resolveTo({
-      data: { user: { id: 'test', user_metadata: { role: 'admin', modules } } },
-      error: null
-    });
-    return service.login('test@example.org', 'test');
+describe('Verified library roles', () => {
+  function account(app_metadata = {}, user_metadata = {}) {
+    return identity({
+      id: 'synthetic',
+      email: 'test@example.test',
+      app_metadata,
+      user_metadata,
+    } as User);
   }
-
-  it('keeps only library access for a shared account', async () => {
-    expect((await login(['other', 'library'])).success).toBeTrue();
-    expect(service.currentUserValue?.modules).toEqual(['library']);
-    expect(service.isAdmin()).toBeTrue();
+  for (const role of managementRoles)
+    it('routes trusted ' + role + ' to the dashboard', () => {
+      expect(landing(account({ library_role: role }))).toBe('/admin/dashboard');
+    });
+  it('never elevates an editable role, even if the modules include library', () => {
+    expect(account({}, { role: 'su', modules: ['library'] })).toBeNull();
   });
-
-  it('rejects missing or unrelated modules even for an admin', async () => {
-    for (const modules of [undefined, [], ['other']]) {
-      expect((await login(modules)).success).toBeFalse();
-      expect(service.isLoggedIn).toBeFalse();
-      expect(service.canEdit()).toBeFalse();
-      expect(service.isAdmin()).toBeFalse();
-    }
-    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  it('denies suspended staff', () => {
+    expect(account({ library_role: 'su', library_suspended: true })).toBeNull();
   });
-
-  it('handles legacy seat links and keeps outside destinations out of the inbox', () => {
-    expect(libraryDestination('/library-seats')).toBe('/library-grid');
-    expect(libraryDestination('/library-students')).toBe('/library-students');
+  it('onboards a public student and restores a completed profile', () => {
+    expect(landing(account())).toBe('/student/onboarding');
+    expect(landing(account({}, { library_profile: { name: 'Student' } }))).toBe('/student/home');
+  });
+  it('sends provisioned library viewers home', () => {
+    expect(
+      landing(account({}, { role: 'library_viewer', full_name: 'Student', modules: ['library'] }))
+    ).toBe('/student/home');
+  });
+  it('uses the guarded administrative URLs for old notifications', () => {
+    expect(libraryDestination('/library-seats')).toBe('/admin/seats');
+    expect(libraryDestination('/library-grid')).toBe('/admin/seats');
+    expect(libraryDestination('/library-dashboard')).toBe('/admin/dashboard');
+    expect(libraryDestination('/library-complaints')).toBe('/admin/complaints');
+    expect(libraryDestination('/library-bulk-whatsapp')).toBe('/admin/bulk-whatsapp');
     expect(libraryDestination('/other')).toBe('/library');
   });
 });

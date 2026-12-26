@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { AppComponent } from './app';
 import { provideRouter } from '@angular/router';
 
@@ -6,7 +7,7 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), { provide: MatDialog, useValue: { openDialogs: [] } }],
     }).compileComponents();
   });
 

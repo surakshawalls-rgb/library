@@ -13,6 +13,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatBadgeModule } from '@angular/material/badge';
 import { LibraryService } from '../../services/library.service';
 import { AuthService } from '../../services/auth.service';
+import { NoticeService } from '../../services/notice.service';
 import { BreadcrumbComponent } from '../../components/breadcrumb/breadcrumb.component';
 import { LibFooterComponent } from '../../components/lib-footer/lib-footer.component';
 
@@ -87,7 +88,8 @@ export class LibraryDashboardComponent implements OnInit {
     private libraryService: LibraryService,
     private cdr: ChangeDetectorRef,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private noticeService: NoticeService
   ) {}
 
   async ngOnInit() {
@@ -127,45 +129,38 @@ export class LibraryDashboardComponent implements OnInit {
     }
   }
 
-  sendReminderToAll() {
+  async sendReminderToAll() {
     if (this.expiringSeats.length === 0) {
       alert('No seats expiring soon!');
       return;
     }
 
-    const normalizeIndianWhatsAppNumber = (rawPhone: string | null | undefined): string | null => {
-      const digits = (rawPhone || '').replace(/\D/g, '');
+    const ids = Array.from(
+      new Set(
+        this.expiringSeats
+          .map((seat) => seat.student_id)
+          .filter((id): id is string => typeof id === 'string' && id.length > 0)
+      )
+    );
 
-      if (/^[6-9]\d{9}$/.test(digits)) return `91${digits}`;
-      if (/^0[6-9]\d{9}$/.test(digits)) return `91${digits.slice(1)}`;
-      if (/^91[6-9]\d{9}$/.test(digits)) return digits;
+    if (!ids.length) {
+      this.router.navigate(['/admin/notifications']);
+      return;
+    }
 
-      if (digits.length > 10) {
-        const lastTenDigits = digits.slice(-10);
-        if (/^[6-9]\d{9}$/.test(lastTenDigits)) {
-          return `91${lastTenDigits}`;
-        }
-      }
-
-      return null;
-    };
-
-    let message = '📚 Suraksha Library - Fee Reminders Sent:\n\n';
-    this.expiringSeats.forEach(seat => {
-      const whatsappMsg = `Hello ${seat.student_name}! Your library seat ${seat.seat_no} (${seat.shift_type}) expires on ${seat.expiry_date}. Please renew to continue. Thank you! - Suraksha Library`;
-      const normalizedPhone = normalizeIndianWhatsAppNumber(seat.mobile);
-
-      if (!normalizedPhone) {
-        message += `✗ ${seat.student_name} (Seat ${seat.seat_no}) - invalid mobile\n`;
-        return;
-      }
-
-      const url = `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(whatsappMsg)}`;
-      window.open(url, '_blank');
-      message += `✓ ${seat.student_name} (Seat ${seat.seat_no})\n`;
+    const res = await this.noticeService.sendNotice({
+      title: 'Library Membership Renewal Reminder',
+      message:
+        'Your library membership is expiring soon or due for renewal. Please pay under Fees or visit the Suraksha Library desk to continue your seat.',
+      category: 'renewal',
+      targetStudentIds: ids,
     });
 
-    alert(message);
+    if (res.success) {
+      alert(`Renewal reminder sent to ${res.sent || ids.length} student(s) in their Suraksha Library Inbox.`);
+    } else {
+      alert(res.message || 'Could not send reminders right now. Please try again.');
+    }
   }
 
   getDaysRemainingClass(daysRemaining: number): string {
@@ -322,6 +317,6 @@ export class LibraryDashboardComponent implements OnInit {
   }
 
   goBackToGrid() {
-    this.router.navigate(['/library-grid']);
+    this.router.navigate(['/admin/seats']);
   }
 }

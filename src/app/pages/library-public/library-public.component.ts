@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -40,10 +40,38 @@ export class LibraryPublicComponent implements OnInit {
   ];
 
   plans = [
-    { name: 'Daily Pass', duration: '1 Day', price: 10, features: ['Basic seating', 'Library access', 'WiFi'] },
-    { name: 'Monthly', duration: '30 Days', price: 450, features: ['Full access', 'Locker facility', 'Digital library'] },
-    { name: 'Quarterly', duration: '3 Months', price: 1100, features: ['All monthly features', 'Priority seating', 'Extended hours'], popular: true },
-    { name: 'Yearly', duration: '12 Months', price: 3000, features: ['All quarterly features', 'VIP seating', 'Free printing'] }
+    {
+      name: 'Daily Pass',
+      duration: 'Flexible 1-Day Access',
+      tag: 'Affordable Entry',
+      features: ['Quiet study seating', 'High-speed WiFi', 'Full-day study hall access'],
+    },
+    {
+      name: 'Monthly Plan',
+      duration: 'Full Day or Half Day',
+      tag: 'Student Favorite',
+      features: ['Reserved seating options', 'Digital resources access', 'Locker facility available'],
+    },
+    {
+      name: 'Quarterly Plan',
+      duration: '3 Months · Best Value',
+      tag: 'Special Savings',
+      features: ['Priority seating choice', 'Extended revision support', 'Bonus member savings'],
+      popular: true,
+    },
+    {
+      name: 'Yearly Plan',
+      duration: '12 Months · Max Value',
+      tag: 'Exclusive Offer',
+      features: ['Dedicated seat preference', 'All member perks included', 'Best long-term value'],
+    },
+  ];
+
+  offers = [
+    { icon: 'card_giftcard', title: 'Free Trial Day', desc: 'First-time visitors can experience the study hall free for a day.' },
+    { icon: 'groups', title: 'Group & Friend Offers', desc: 'Extra benefits when you join together with classmates or study partners.' },
+    { icon: 'school', title: 'Student-Friendly Pricing', desc: 'Budget-friendly plans crafted for school, college, and exam aspirants.' },
+    { icon: 'bolt', title: 'Flexible Shift Options', desc: 'Choose Full Day, Morning, or Evening shifts to match your routine.' },
   ];
 
   constructor(
@@ -59,8 +87,8 @@ export class LibraryPublicComponent implements OnInit {
   }
 
   navigateToResources() {
-    if (this.isLoggedIn) {
-      this.router.navigate(['/resources']);
+    if (this.authService.isLoggedIn) {
+      this.router.navigate([this.authService.canEdit() ? '/admin/resources' : '/student/resources']);
     } else {
       this.router.navigate(['/library/resources']);
     }
@@ -69,15 +97,15 @@ export class LibraryPublicComponent implements OnInit {
   navigateToInquiry() {
     const isMobile = window.innerWidth <= 768;
     const dialogRef = this.dialog.open(RegistrationDialogComponent, {
-      width: isMobile ? '100vw' : '750px',
-      maxWidth: isMobile ? '100vw' : '95vw',
+      width: isMobile ? '100vw' : '880px',
+      maxWidth: isMobile ? '100vw' : '94vw',
       maxHeight: '90vh',
       data: {
         seat: this.publicRegistrationSeat,
         canViewPersonalDetails: true,
         mode: 'public_request',
-        title: '📝 Register for Library Membership',
-        submitLabel: '✓ Submit Request',
+        title: 'Register for Library Membership',
+        submitLabel: 'Submit Request',
         allowExistingStudentLookup: false
       },
       disableClose: false,

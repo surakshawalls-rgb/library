@@ -1,231 +1,218 @@
-import { Router } from '@angular/router';
-import { libraryRoutes, libraryDestination } from './library-notification-routes';
 import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
-import { 
-  PushNotifications, 
-  Token, 
-  PushNotificationSchema, 
-  ActionPerformed 
+import {
+  ActionPerformed,
+  PushNotificationSchema,
+  PushNotifications,
+  Token,
 } from '@capacitor/push-notifications';
-import { SupabaseClient } from '@supabase/supabase-js';
+import { ToastrService } from 'ngx-toastr';
 import { AuthService } from './auth.service';
+import { libraryDestination, libraryRoutes } from './library-notification-routes';
 import { SupabaseService } from './supabase.service';
 
+export type PushPermissionState = 'granted' | 'denied' | 'default' | 'unsupported';
+
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PushNotificationService {
   private router = inject(Router);
-  private isPushAvailable = false;
-  private supabase!: SupabaseClient;
   private authService = inject(AuthService);
   private supabaseService = inject(SupabaseService);
+  private toastr = inject(ToastrService);
+  private isNative = false;
+  private listenersAttached = false;
+  private initializedForUserId: string | null = null;
 
   constructor() {
-    console.log('📱 PushNotificationService constructor started');
-    console.log('📱 Capacitor available:', typeof Capacitor !== 'undefined');
-    
     try {
-      this.isPushAvailable = Capacitor.isNativePlatform();
-      console.log('📱 Is native platform:', this.isPushAvailable);
-      console.log('📱 Current platform:', Capacitor.getPlatform());
-      
-      // Use the authenticated supabase client from SupabaseService
-      this.supabase = this.supabaseService.supabase;
-      console.log('✅ Using authenticated Supabase client');
-    } catch (error) {
-      console.error('❌ Error in PushNotificationService constructor:', error);
+      this.isNative = Capacitor.isNativePlatform();
+    } catch {
+      this.isNative = false;
     }
   }
 
   /**
-   * Initialize push notifications
-   * Call this in app.component.ts ngOnInit()
+   * Initialize push notifications for the signed-in admin or student.
+   * Safe to call from both AdminShellComponent and StudentShellComponent.
    */
-  async initializePushNotifications(): Promise<void> {
-    console.log('📱 initializePushNotifications called');
-    
-    if (!this.isPushAvailable) {
-      console.log('⚠️ Push notifications only available on native platforms (Android/iOS)');
-      console.log('💡 Current platform:', Capacitor.getPlatform());
-      return;
-    }
+  async initializePushNotifications(promptUser = false): Promise<PushPermissionState> {
+    const user = this.authService.currentUserValue;
+    if (!user || !user.profile.notifications) return this.getPermissionState();
 
-    try {
-      console.log('📱 Requesting push notification permissions...');
-      
-      // Request permission
-      const permStatus = await PushNotifications.requestPermissions();
-      console.log('📱 Permission status:', permStatus);
-      
-      if (permStatus.receive === 'granted') {
-        console.log('✅ Push notification permission granted');
-        
-        // Add listeners FIRST (before registration)
-        this.addListeners();
-        
-        // Register with Apple / Google to receive push via APNS/FCM
-        console.log('📱 Registering with FCM...');
-        await PushNotifications.register();
-        console.log('✅ FCM registration initiated');
-        
-        // Add timeout to check if registration callback fires
-        setTimeout(() => {
-          console.log('⏰ 30 seconds passed - checking if token was received...');
-          console.log('⏰ If no token received, there may be a Firebase configuration issue');
-        }, 30000);
-        
-      } else if (permStatus.receive === 'denied') {
-        console.warn('⚠️ Push notification permission denied');
-      } else {
-        console.warn('⚠️ Push notification permission status:', permStatus.receive);
+    // Native Android / iOS via Capacitor FCM
+    if (this.isNative) {
+      if (this.initializedForUserId === user.id && !promptUser) {
+        return this.getPermissionState();
       }
-    } catch (error) {
-      console.error('❌ Error initializing push notifications:', error);
-      console.error('❌ Error details:', JSON.stringify(error));
-      // Don't throw - let the app continue
+      try {
+        const perm = promptUser
+          ? await PushNotifications.requestPermissions()
+          : await PushNotifications.checkPermissions();
+
+        if (perm.receive === 'granted') {
+          this.addNativeListeners();
+          await PushNotifications.register();
+          this.initializedForUserId = user.id;
+          return 'granted';
+        }
+        if (perm.receive === 'denied') return 'denied';
+
+        if (!promptUser && this.initializedForUserId !== user.id) {
+          const req = await PushNotifications.requestPermissions();
+          if (req.receive === 'granted') {
+            this.addNativeListeners();
+            await PushNotifications.register();
+            this.initializedForUserId = user.id;
+            return 'granted';
+          }
+          return req.receive === 'denied' ? 'denied' : 'default';
+        }
+        return 'default';
+      } catch {
+        return 'unsupported';
+      }
+    }
+
+    // Web browser Notification API
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    if (Notification.permission === 'granted') {
+      this.initializedForUserId = user.id;
+      return 'granted';
+    }
+    if (promptUser && Notification.permission === 'default') {
+      try {
+        const result = await Notification.requestPermission();
+        if (result === 'granted') {
+          this.initializedForUserId = user.id;
+          this.toastr.success('Push notifications enabled for this device.');
+        }
+        return result as PushPermissionState;
+      } catch {
+        return 'unsupported';
+      }
+    }
+    return Notification.permission as PushPermissionState;
+  }
+
+  getPermissionState(): PushPermissionState {
+    if (this.isNative) {
+      return this.initializedForUserId ? 'granted' : 'default';
+    }
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    return Notification.permission as PushPermissionState;
+  }
+
+  async checkPermissionState(): Promise<PushPermissionState> {
+    if (this.isNative) {
+      try {
+        const perm = await PushNotifications.checkPermissions();
+        if (perm.receive === 'granted') return 'granted';
+        if (perm.receive === 'denied') return 'denied';
+        return 'default';
+      } catch {
+        return 'unsupported';
+      }
+    }
+    return this.getPermissionState();
+  }
+
+  showAlert(title: string, body: string, route?: string): void {
+    const toast = this.toastr.info(body, title, { timeOut: 7000 });
+    if (route && libraryRoutes.includes(route)) {
+      toast.onTap.subscribe(() => {
+        void this.router.navigateByUrl(libraryDestination(route));
+      });
+    }
+
+    if (
+      !this.isNative &&
+      typeof window !== 'undefined' &&
+      'Notification' in window &&
+      Notification.permission === 'granted'
+    ) {
+      try {
+        const n = new Notification(title, {
+          body,
+          icon: '/icon.png',
+          badge: '/icon.png',
+          tag: 'sl-' + title.slice(0, 24),
+        });
+        n.onclick = () => {
+          window.focus();
+          if (route && libraryRoutes.includes(route)) {
+            void this.router.navigateByUrl(libraryDestination(route));
+          }
+          n.close();
+        };
+      } catch {
+        // Ignore browser notification restrictions (e.g. non-secure contexts).
+      }
     }
   }
 
-  /**
-   * Add listeners for push notification events
-   */
-  private addListeners(): void {
-    try {
-      console.log('📱 Adding push notification listeners...');
-      
-      // Called when a new FCM token is generated
-      PushNotifications.addListener('registration', (token: Token) => {
-        console.log('🎉 ========== FCM TOKEN RECEIVED ==========');
-        console.log('📱 Push registration success!');
-        console.log('===========================================');
-        
-        // Save token to backend
-        this.saveTokenToBackend(token.value)
-          .then(() => console.log('✅ Token save completed'))
-          .catch((err: any) => console.error('❌ Token save failed:', err));
-      });
+  private addNativeListeners(): void {
+    if (this.listenersAttached) return;
+    this.listenersAttached = true;
 
-      // Called when registration fails
-      PushNotifications.addListener('registrationError', (error: any) => {
-        console.error('🔴 ========== FCM REGISTRATION ERROR ==========');
-        console.error('❌ Push registration error:', error);
-        console.error('❌ Error code:', error.code);
-        console.error('❌ Error message:', error.message);
-        console.error('❌ Error details:', JSON.stringify(error));
-        console.error('==============================================');
-      });
+    PushNotifications.addListener('registration', (token: Token) => {
+      void this.saveTokenToBackend(token.value);
+    });
 
-      // Called when a push notification is received (foreground)
-      PushNotifications.addListener(
-        'pushNotificationReceived',
-        (notification: PushNotificationSchema) => {
-          console.log('📨 Push notification received (foreground)');
-          
-          // Show in-app notification when app is open
-          if (libraryRoutes.includes(notification.data?.route)) this.showInAppNotification(notification);
+    PushNotifications.addListener('registrationError', () => {
+      // Fail quietly in production UI; user can still use in-app inbox.
+    });
+
+    PushNotifications.addListener(
+      'pushNotificationReceived',
+      (notification: PushNotificationSchema) => {
+        const title = notification.title || 'Suraksha Library';
+        const body = notification.body || '';
+        const route = notification.data?.route;
+        this.showAlert(title, body, route);
+      }
+    );
+
+    PushNotifications.addListener(
+      'pushNotificationActionPerformed',
+      (notification: ActionPerformed) => {
+        const route = notification.notification.data?.route;
+        if (route && libraryRoutes.includes(route) && this.authService.hasAccess('library')) {
+          void this.router.navigateByUrl(libraryDestination(route));
         }
-      );
-
-      // Called when user taps on a notification
-      PushNotifications.addListener(
-        'pushNotificationActionPerformed',
-        (notification: ActionPerformed) => {
-          console.log('👆 Push notification action performed');
-          
-          // Handle navigation based on notification data
-          this.handleNotificationAction(notification);
-        }
-      );
-      
-      console.log('✅ Push notification listeners added');
-    } catch (error) {
-      console.error('❌ Error adding listeners:', error);
-    }
+      }
+    );
   }
 
-  /**
-   * Save FCM token to backend (Supabase)
-   * This token will be used to send push notifications to this device
-   */
   private async saveTokenToBackend(token: string): Promise<void> {
+    const currentUser = this.authService.currentUserValue;
+    if (!currentUser || !this.authService.hasAccess('library')) return;
     try {
-      console.log('💾 Saving token to Supabase...');
-      
-      const platform = Capacitor.getPlatform(); // 'android' or 'ios'
-      const currentUser = this.authService.currentUserValue;
-      if (!currentUser || !this.authService.hasAccess('library')) return;
-      const user_id = currentUser.id;
-      
-      console.log('💾 Platform:', platform);
-      console.log('💾 User ID:', user_id);
-      
-      const { data, error } = await this.supabase
-        .from('user_push_tokens')
-        .upsert({
-          user_id: user_id,
+      const platform = Capacitor.getPlatform();
+      sessionStorage.setItem('sl:push', token);
+      await this.supabaseService.supabase.from('user_push_tokens').upsert(
+        {
+          user_id: currentUser.id,
           fcm_token: token,
-          platform: platform,
+          platform,
           device_name: `${platform} Device`,
           is_active: true,
-          updated_at: new Date().toISOString()
-        }, {
-          onConflict: 'fcm_token' // Update if token already exists
-        })
-        .select();
-      
-      if (error) {
-        console.error('❌ Supabase error:', error);
-        console.error('❌ Error message:', error.message);
-        console.error('❌ Error details:', JSON.stringify(error));
-      } else {
-        console.log('✅ Token saved successfully!');
-      }
-    } catch (error) {
-      console.error('❌ Exception saving token:', error);
-      console.error('❌ Exception details:', JSON.stringify(error));
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'fcm_token' }
+      );
+    } catch {
+      // Token registration retries on next launch.
     }
   }
 
-  /**
-   * Show in-app notification when app is in foreground
-   */
-  private showInAppNotification(notification: PushNotificationSchema): void {
-    console.log('🔔 Push notification received in foreground');
-    // In-app toast will be shown by the app's notification service
-  }
-
-  /**
-   * Handle actions when user taps on a notification
-   */
-  private handleNotificationAction(notification: ActionPerformed): void {
-    const route = notification.notification.data?.route;
-    if (libraryRoutes.includes(route) && this.authService.hasAccess('library')) {
-      void this.router.navigateByUrl(libraryDestination(route));
-    }
-  }
-
-  /**
-   * Get all pending notifications (Android only)
-   */
-  async getDeliveredNotifications(): Promise<void> {
-    const notifications = await PushNotifications.getDeliveredNotifications();
-    console.log('📬 Delivered notifications:', notifications);
-  }
-
-  /**
-   * Remove all delivered notifications (clear notification tray)
-   */
-  async removeAllDeliveredNotifications(): Promise<void> {
-    await PushNotifications.removeAllDeliveredNotifications();
-    console.log('🗑️ All delivered notifications removed');
-  }
-
-  /**
-   * Check if push notifications are available
-   */
   isPushNotificationAvailable(): boolean {
-    return this.isPushAvailable;
+    return this.isNative || (typeof window !== 'undefined' && 'Notification' in window);
   }
 }

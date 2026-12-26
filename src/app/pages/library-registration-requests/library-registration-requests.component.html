@@ -1,12 +1,11 @@
-<app-breadcrumb></app-breadcrumb>
-
 <div class="requests-page">
-  <div class="page-header">
-    <div>
-      <h1><mat-icon style="vertical-align:middle;margin-right:6px">person_add</mat-icon> Membership Requests</h1>
-      <p>Review public library registrations, verify manual payments, and assign seats.</p>
+  <div class="sl-toolbar">
+    <h1 class="sl-page-title"><mat-icon>how_to_reg</mat-icon>Requests</h1>
+    <div class="sl-icon-actions">
+      <button type="button" class="sl-icon-btn primary" (click)="refresh()" title="Refresh" aria-label="Refresh">
+        <mat-icon>refresh</mat-icon>
+      </button>
     </div>
-    <button class="btn btn-primary" (click)="refresh()"><mat-icon>refresh</mat-icon> Refresh</button>
   </div>
 
   <div class="stats-row">
@@ -136,8 +135,8 @@
         <div class="form-field">
           <label>Payment Mode</label>
           <select [(ngModel)]="approvalPaymentMode">
+            <option value="upi">Online · Razorpay / UPI</option>
             <option value="cash">Cash</option>
-            <option value="upi">UPI</option>
             <option value="card">Card</option>
             <option value="other">Other</option>
           </select>
@@ -145,7 +144,7 @@
 
         <div class="form-field">
           <label>Payment Reference</label>
-          <input type="text" [(ngModel)]="approvalPaymentReference" placeholder="Optional receipt / reference">
+          <input type="text" [(ngModel)]="approvalPaymentReference" placeholder="Razorpay pay_... / receipt ref">
         </div>
       </div>
     </div>
@@ -190,4 +189,4 @@
 
 
 </div>
-<app-lib-footer></app-lib-footer>
+

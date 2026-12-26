@@ -1,4 +1,4 @@
-﻿# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
 # Compiled output
 /dist
@@ -49,6 +49,11 @@ android/keystore.properties
 android/app/release/
 android/app/build/outputs/
 release.keystore
+
+# Environment files (never commit secrets)
+.env
+.env.*
+!.env.example
 
 # Keep only README.md, ignore documentation in root
 /*.md

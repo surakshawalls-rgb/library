@@ -227,6 +227,6 @@ export class LibraryExpensesComponent implements OnInit {
   }
 
   goBackToGrid() {
-    this.router.navigate(['/library-grid']);
+    this.router.navigate(['/admin/seats']);
   }
 }

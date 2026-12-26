@@ -1,6 +1,5 @@
-import { studyPreview } from '../../study-preview';
-﻿// src/app/pages/library-grid/library-grid.component.ts
-import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
+// src/app/pages/library-grid/library-grid.component.ts
+import { Component, OnInit, ChangeDetectorRef, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -9,6 +8,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatIconModule } from '@angular/material/icon';
 import { LibraryService, LibrarySeat, LibraryStudent } from '../../services/library.service';
+import { PaymentService } from '../../core/payments/payment.service';
+import { rupeesToPaise } from '../../core/payments/razorpay.models';
 import { AuthService } from '../../services/auth.service';
 import { SupabaseService } from '../../services/supabase.service';
 import { RegistrationDialogComponent, RegistrationResult } from './registration-dialog.component';
@@ -36,9 +37,10 @@ import { LibFooterComponent } from '../../components/lib-footer/lib-footer.compo
   styleUrls: ['./library-grid.component.css']
 })
 export class LibraryGridComponent implements OnInit {
-  readonly preview = studyPreview;
+
   seats: LibrarySeat[] = [];
   loading = false;
+  private paymentService = inject(PaymentService);
   
   // Registration Modal
   showRegistrationModal = false;
@@ -92,7 +94,7 @@ export class LibraryGridComponent implements OnInit {
   showFeePaymentModal = false;
   additionalFeePayment = {
     amount_paid: 450,
-    payment_mode: 'cash' as 'cash' | 'upi' | 'card',
+    payment_mode: 'cash' as 'cash' | 'upi' | 'card' | 'razorpay',
     months: 1,
     shift_type: 'full_time' as 'full_time' | 'first_half' | 'second_half',
     transaction_reference: ''
@@ -789,18 +791,40 @@ export class LibraryGridComponent implements OnInit {
         this.studentPortalEmailMap[student.id] = provisioningResult.email;
       }
 
-      // Show success message
-      this.snackBar.open(
-        isPaymentReceived
-          ? (existingStudent
-              ? '✅ Existing student registered to seat successfully!'
-              : '✅ New student registered successfully!')
-          : (existingStudent
-              ? '✅ Student registered with pending payment flag.'
-              : '✅ New student registered. Payment marked pending.'),
-        'Close',
-        { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' }
-      );
+      if (!isPaymentReceived && result.preferredOnlinePayment === 'razorpay' && result.feeAmount >= 1) {
+        const payRes = await this.paymentService.payWithRazorpay({
+          studentId: student.id,
+          studentName: result.name,
+          studentMobile: result.mobile,
+          amountPaise: rupeesToPaise(result.feeAmount),
+          purpose: 'outstanding_fee',
+          description: `Suraksha Library Seat #${seat.seat_no} Registration Fee`,
+          seatNo: seat.seat_no,
+          shiftType: result.selectedShift,
+          validFrom: format(validFrom, 'yyyy-MM-dd'),
+          validUntil: format(validUntil, 'yyyy-MM-dd'),
+        });
+        const msg =
+          payRes?.payment_status === 'captured'
+            ? '✅ Student registered & Razorpay payment verified!'
+            : payRes?.payment_status === 'pending'
+              ? '⏳ Student registered. Payment is processing — check Payments page shortly.'
+              : 'ℹ️ Student registered with pending fee. Complete Razorpay payment from Payments/Student Fees anytime.';
+        this.snackBar.open(msg, 'Close', { duration: 5000, horizontalPosition: 'center', verticalPosition: 'top' });
+      } else {
+        // Show success message
+        this.snackBar.open(
+          isPaymentReceived
+            ? (existingStudent
+                ? '✅ Existing student registered to seat successfully!'
+                : '✅ New student registered successfully!')
+            : (existingStudent
+                ? '✅ Student registered with pending payment flag.'
+                : '✅ New student registered. Payment marked pending.'),
+          'Close',
+          { duration: 3000, horizontalPosition: 'center', verticalPosition: 'top' }
+        );
+      }
 
       if (!provisioningResult.success) {
         this.snackBar.open(
@@ -1424,9 +1448,11 @@ export class LibraryGridComponent implements OnInit {
     this.cdr.detectChanges();
   }
 
-  // Update fee amount based on shift type
+  // Update fee amount based on shift type and subscription months
   onShiftTypeChange() {
-    this.additionalFeePayment.amount_paid = this.additionalFeePayment.shift_type === 'full_time' ? 450 : 250;
+    const rate = this.additionalFeePayment.shift_type === 'full_time' ? 450 : 250;
+    const months = Math.max(1, Number(this.additionalFeePayment.months || 1));
+    this.additionalFeePayment.amount_paid = rate * months;
     this.cdr.detectChanges();
   }
 
@@ -1578,8 +1604,39 @@ export class LibraryGridComponent implements OnInit {
       this.cdr.detectChanges();
 
       // Determine valid from date based on current expiry
-      const validFrom = this.getSubscriptionStartDate(this.additionalFeePayment.months);
-      const validUntil = this.calculateExpiryDate(this.additionalFeePayment.months);
+      const months = Math.max(1, Number(this.additionalFeePayment.months || 1));
+      const validFrom = this.getSubscriptionStartDate(months);
+      const validUntil = this.calculateExpiryDate(months);
+
+      if (this.additionalFeePayment.payment_mode === 'razorpay') {
+        const payRes = await this.paymentService.payWithRazorpay({
+          studentId: this.selectedStudent.id,
+          studentName: this.selectedStudent.name,
+          studentMobile: this.selectedStudent.mobile,
+          amountPaise: rupeesToPaise(Number(this.additionalFeePayment.amount_paid)),
+          purpose: 'membership_renewal',
+          description: `Seat #${this.selectedSeat.seat_no} — ${months} Month Renewal`,
+          seatNo: this.selectedSeat.seat_no,
+          shiftType: this.additionalFeePayment.shift_type,
+          renewalMonths: months,
+          validFrom: format(validFrom, 'yyyy-MM-dd'),
+          validUntil: format(validUntil, 'yyyy-MM-dd'),
+        });
+
+        if (payRes?.payment_status === 'captured') {
+          this.successMessage = `✅ Razorpay payment verified! Receipt: ${payRes.receipt_number || 'issued'}`;
+          this.showFeePaymentModal = false;
+          await this.loadSeats();
+        } else if (payRes?.payment_status === 'pending') {
+          this.successMessage = '⏳ Payment authorized / processing. Check Payments page to reconcile status.';
+          this.showFeePaymentModal = false;
+        } else if (payRes?.payment_status === 'failed') {
+          this.errorMessage = payRes.message || 'Payment failed. Seat expiry was not changed.';
+        } else {
+          this.errorMessage = 'Payment cancelled. Seat expiry was not changed.';
+        }
+        return;
+      }
 
       const result = await this.libraryService.recordFeePayment({
         student_id: this.selectedStudent.id,
@@ -2030,13 +2087,13 @@ export class LibraryGridComponent implements OnInit {
     }
 
     if (this.selectedSeats.length === 0) {
-      this.errorMessage = 'Please select seats to send messages';
+      this.errorMessage = 'Please select seats to send reminders';
       return;
     }
 
-    this.successMessage = 'Open the Bulk WhatsApp page to use approved templates. Legacy free-text bulk send has been disabled.';
+    this.successMessage = 'Opening Notices & Reminders with ready-to-use templates.';
     this.errorMessage = '';
-    this.router.navigate(['/library-bulk-whatsapp']);
+    this.router.navigate(['/admin/notifications']);
   }
 }
 

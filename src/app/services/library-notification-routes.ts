@@ -1,11 +1,65 @@
 // Include legacy destinations used by the shared database triggers.
+const legacyRouteMap: Record<string, string> = {
+  '/library-grid': '/admin/seats',
+  '/library-seats': '/admin/seats',
+  '/library-attendance': '/admin/seats',
+  '/library-dashboard': '/admin/dashboard',
+  '/library-expenses': '/admin/expenses',
+  '/library-students': '/admin/students',
+  '/library-complaints': '/admin/complaints',
+  '/library-registration-requests': '/admin/registration-requests',
+  '/library-bulk-whatsapp': '/admin/bulk-whatsapp',
+};
+
 export const libraryRoutes = [
-  '/library', '/library-grid', '/library-dashboard', '/library-expenses',
-  '/library-students', '/library-seats', '/library-attendance', '/library-complaints',
-  '/library-registration-requests', '/library-bulk-whatsapp', '/library/resources', '/resources'
+  '/library',
+  '/library/calendar',
+  '/library/diary',
+  '/library/calculator',
+  '/library/clock',
+  '/library/games',
+  '/library/utilities',
+  '/library/pdf-editor',
+  '/library/image-editor',
+  '/library/age',
+  '/library/date-diff',
+  '/library/dictionary',
+  '/library/resume',
+  '/library/resources',
+  '/resources',
+  ...Object.keys(legacyRouteMap),
+  '/admin/dashboard',
+  '/admin/seats',
+  '/admin/students',
+  '/admin/expenses',
+  '/admin/payments',
+  '/admin/complaints',
+  '/admin/registration-requests',
+  '/admin/bulk-whatsapp',
+  '/admin/notifications',
+  '/admin/resources',
+  '/student/home',
+  '/student/attendance',
+  '/student/complaints',
+  '/student/seats',
+  '/student/fees',
+  '/student/calendar',
+  '/student/diary',
+  '/student/clock',
+  '/student/games',
+  '/student/utilities',
+  '/student/pdf-editor',
+  '/student/image-editor',
+  '/student/age',
+  '/student/date-diff',
+  '/student/dictionary',
+  '/student/resume',
+  '/student/notifications',
+  '/student/profile',
+  '/student/resources',
 ];
 
 export function libraryDestination(route: string): string {
-  if (route === '/library-seats' || route === '/library-attendance') return '/library-grid';
+  if (route in legacyRouteMap) return legacyRouteMap[route];
   return libraryRoutes.includes(route) ? route : '/library';
 }

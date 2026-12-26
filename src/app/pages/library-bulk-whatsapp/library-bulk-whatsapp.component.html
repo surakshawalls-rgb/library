@@ -1,23 +1,12 @@
 <!-- src/app/pages/library-bulk-whatsapp/library-bulk-whatsapp.component.html -->
-<app-breadcrumb></app-breadcrumb>
-
 <div class="wa-container">
-
-  <!-- ── Header ──────────────────────────────────────────────────────────── -->
-  <div class="wa-header">
-    <div class="wa-title">
-      <button mat-icon-button (click)="goBack()" class="back-btn" matTooltip="Back to Library Grid">
-        <mat-icon>arrow_back</mat-icon>
+  <div class="sl-toolbar">
+    <h1 class="sl-page-title"><mat-icon>chat</mat-icon>WhatsApp</h1>
+    <div class="sl-icon-actions">
+      <button type="button" class="sl-icon-btn primary" (click)="loadStudents()" [disabled]="loading || sending" title="Refresh" aria-label="Refresh">
+        <mat-icon>refresh</mat-icon>
       </button>
-      <span class="wa-icon">💬</span>
-      <div>
-        <h1>Bulk WhatsApp Messenger</h1>
-        <p>Send WhatsApp messages to library students via Meta Cloud API</p>
-      </div>
     </div>
-    <button mat-raised-button (click)="loadStudents()" [disabled]="loading || sending" class="refresh-btn">
-      <mat-icon>refresh</mat-icon> Refresh
-    </button>
   </div>
 
   <!-- ── Status messages ─────────────────────────────────────────────────── -->

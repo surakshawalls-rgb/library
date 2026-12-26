@@ -1,3 +1,4 @@
+import {AuthService} from '../../services/auth.service';
 // src/app/pages/library-bulk-whatsapp/library-bulk-whatsapp.component.ts
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -89,7 +90,7 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
   successMessage = '';
   errorMessage = '';
 
-  constructor(
+  constructor(private authService:AuthService,
     private libraryService: LibraryService,
     private whatsapp: WhatsAppService,
     private router: Router,
@@ -97,7 +98,7 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
   ) {}
 
   async ngOnInit() {
-    this.pendingRequestId = localStorage.getItem('wa_pending_send_request_id') ?? '';
+    this.pendingRequestId = localStorage.getItem('wa_pending_send_request_id:'+this.authService.currentUserValue?.id) ?? '';
     this.onPresetSelect(this.selectedPresetId);
     await this.loadStudents();
   }
@@ -357,7 +358,7 @@ onPresetSelect(presetId: string): void {
     try {
       const students = targets.map(r => this.toWaStudent(r));
       this.pendingRequestId ||= crypto.randomUUID();
-      localStorage.setItem('wa_pending_send_request_id', this.pendingRequestId);
+      localStorage.setItem('wa_pending_send_request_id:'+this.authService.currentUserValue?.id, this.pendingRequestId);
 
       let overrides: Partial<WaBulkRequest> = { request_id: this.pendingRequestId };
       if (preset.id === 'custom_text') {
@@ -375,7 +376,7 @@ onPresetSelect(presetId: string): void {
       const request = this.whatsapp.buildRequest(preset, students, overrides);
       const response = await this.whatsapp.sendBulk(request);
       this.pendingRequestId = '';
-      localStorage.removeItem('wa_pending_send_request_id');
+      localStorage.removeItem('wa_pending_send_request_id:'+this.authService.currentUserValue?.id);
 
       this.sentCount = response.sent;
       this.failedCount = response.failed;
@@ -586,7 +587,7 @@ onPresetSelect(presetId: string): void {
   }
 
   goBack() {
-    this.router.navigate(['/library-grid']);
+    this.router.navigate(['/admin/seats']);
   }
 
   trackById(_: number, row: StudentRow) { return row.id; }

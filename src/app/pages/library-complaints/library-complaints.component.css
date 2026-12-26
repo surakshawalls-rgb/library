@@ -738,28 +738,28 @@ mat-card-actions button[color="accent"]:hover {
 .stats-bar .stat-card.pending.active,
 .stats-bar .stat-card.pending:focus {
   border-color: #fbbf24 !important;
-  background: #fffbeb !important;
+  background: rgba(245, 158, 11, 0.14) !important;
 }
 /* Resolved tab */
 .stats-bar .stat-card.resolved::before { background: linear-gradient(90deg, #059669, #10b981) !important; }
 .stats-bar .stat-card.resolved.active,
 .stats-bar .stat-card.resolved:focus {
   border-color: #10b981 !important;
-  background: #f0fdf4 !important;
+  background: rgba(16, 185, 129, 0.14) !important;
 }
 /* Dismissed tab */
 .stats-bar .stat-card.dismissed::before { background: linear-gradient(90deg, #6b7280, #9ca3af) !important; }
 .stats-bar .stat-card.dismissed.active,
 .stats-bar .stat-card.dismissed:focus {
   border-color: #9ca3af !important;
-  background: #f9fafb !important;
+  background: rgba(148, 163, 184, 0.14) !important;
 }
 /* Total tab */
 .stats-bar .stat-card.total::before { background: linear-gradient(90deg, #3b82f6, #60a5fa) !important; }
 .stats-bar .stat-card.total.active,
 .stats-bar .stat-card.total:focus {
   border-color: #60a5fa !important;
-  background: #eff6ff !important;
+  background: rgba(79, 70, 229, 0.14) !important;
 }
 
 .stats-bar .stat-value {

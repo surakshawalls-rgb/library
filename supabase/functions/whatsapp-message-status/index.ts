@@ -41,6 +41,13 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: CORS_HEADERS })
   }
+  const token = req.headers.get('Authorization')?.match(/^Bearer (.+)$/i)?.[1]
+  const caller = token && adminClient ? (await adminClient.auth.getUser(token)).data.user : null
+  if (!caller || caller.app_metadata.library_suspended ||
+      !['su','admin'].includes(caller.app_metadata.library_role)) {
+    return new Response('Library administrator required', {status:403, headers:CORS_HEADERS})
+  }
+
 
   if (req.method !== 'GET' && req.method !== 'POST') {
     return new Response('Method not allowed', { status: 405, headers: CORS_HEADERS })

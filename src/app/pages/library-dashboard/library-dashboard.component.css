@@ -131,7 +131,7 @@
   font-size: 32px;
   width: 32px;
   height: 32px;
-  color: white;
+  color: currentColor;
 }
 
 .card-icon.blue {
@@ -1122,3 +1122,15 @@ mat-progress-bar {
 /* Suraksha Indigo typography and readable surfaces. */
 :host { font-family: var(--sl-font,Inter,system-ui,sans-serif); }
 .page-title, .page-header h1, .header h2 { font-family: var(--sl-font,Inter,system-ui,sans-serif) !important; }
+@media(max-width:1100px){
+  .dashboard-container-modern{padding:10px!important}
+  .dashboard-container-modern>.dashboard-content{padding:0!important}
+  .dashboard-header{padding:18px!important;margin-bottom:16px!important;box-shadow:none!important}
+  .dashboard-header .header-left{display:block;min-width:0;width:100%}
+  .dashboard-header .back-button{display:none}
+  .dashboard-header .page-title{font-size:19px!important}
+  .dashboard-header .page-subtitle{color:#dbeafe!important}
+  .dashboard-content>*{padding-inline:0!important;min-width:0}
+  .dashboard-content mat-card{min-width:0;max-width:100%;overflow:auto}
+  .dashboard-content .stats-grid-modern{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+}

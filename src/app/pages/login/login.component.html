@@ -64,6 +64,7 @@
         <h2>Sign in to your account</h2>
       </div>
 
+      <p role="status" *ngIf="authService.notice">{{authService.notice}}</p>
       <form (ngSubmit)="onLogin()" class="login-form">
         <div class="form-field">
           <label class="field-label" for="login-email">Email Address</label>
@@ -112,7 +113,27 @@
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
       </form>
-      <a *ngIf="preview" class="study-link" routerLink="/study/calendar">Open student tools <mat-icon>arrow_forward</mat-icon></a>
+
+      <div class="register-cta">
+        <p class="register-title">New to Suraksha Library?</p>
+        <a routerLink="/library" class="btn-register">
+          <mat-icon>how_to_reg</mat-icon>
+          Register for Membership
+        </a>
+        <p class="register-note">
+          Submit your registration request online. Once approved by the library admin, sign in here with your account.
+        </p>
+
+        <div class="free-tools">
+          <span class="free-tools-label">Free study tools — no login needed</span>
+          <div class="free-tools-grid">
+            <a routerLink="/library/calendar"><mat-icon>calendar_today</mat-icon>Calendar</a>
+            <a routerLink="/library/diary"><mat-icon>auto_stories</mat-icon>Diary</a>
+            <a routerLink="/library/calculator"><mat-icon>calculate</mat-icon>Calculator</a>
+            <a routerLink="/library/resources"><mat-icon>menu_book</mat-icon>Resources</a>
+          </div>
+        </div>
+      </div>
 
       <div class="form-footer">
   <p class="copyright">

@@ -9,6 +9,14 @@ export class SupabaseService {
 
   public supabase: SupabaseClient;
 
+  private readonly sessionKey='sb-lcwjtwidxihclizliksd-auth-token';
+  async clearSession(){
+    for(const key of [this.sessionKey,this.sessionKey+'-code-verifier',this.sessionKey+'-user']){
+      localStorage.removeItem(key);
+      if(Capacitor.isNativePlatform()) await Preferences.remove({key});
+    }
+  }
+
   constructor() {
     const nativeAuthStorage = Capacitor.isNativePlatform()
       ? {
@@ -50,7 +58,7 @@ export class SupabaseService {
       {
         auth: {
           // Keep the user logged in across app close/reopen
-          persistSession: true,
+          storageKey: this.sessionKey, persistSession: true,
           ...(nativeAuthStorage ? { storage: nativeAuthStorage } : {}),
 
           // Automatically refresh the session before it expires

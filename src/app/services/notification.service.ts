@@ -29,7 +29,7 @@ export interface NotificationRecord {
 export class NotificationService {
   private supabase!: SupabaseClient;
   private channels: RealtimeChannel[] = [];
-  private currentUserId: string | null = null;
+  private get currentUserId(){return this.authService.currentUserValue?.id ?? null;}
 
   private shouldEnableInAppToasts(): boolean {
     // Management roles only (su, admin, editor, library_manager)
@@ -47,23 +47,8 @@ export class NotificationService {
       // Use the authenticated supabase client from SupabaseService
       this.supabase = this.supabaseService.supabase;
       
-      // Get current user from AuthService
-      const currentUser = this.authService.currentUserValue;
-      this.currentUserId = currentUser?.id || null;
-      
-      console.log('✅ NotificationService initialized with user:', this.currentUserId);
     } catch (error) {
       console.error('❌ Error in NotificationService constructor:', error);
-    }
-  }
-
-  private async getCurrentUser() {
-    try {
-      const currentUser = this.authService.currentUserValue;
-      this.currentUserId = currentUser?.id || null;
-      console.log('✅ Current user ID set:', this.currentUserId);
-    } catch (error) {
-      console.error('❌ Exception getting user:', error);
     }
   }
 
@@ -496,7 +481,6 @@ export class NotificationService {
         return { success: false, message: 'No user logged in' };
       }
 
-      console.log('✅ Current user:', currentUser.id, currentUser.email);
       console.log('📨 Calling send_test_notification() function...');
 
       // Call the PostgreSQL function (runs with SECURITY DEFINER to bypass RLS)

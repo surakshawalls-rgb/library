@@ -1,5 +1,4 @@
-﻿<!-- src/app/pages/library-grid/library-grid.component.html -->
-<app-breadcrumb></app-breadcrumb>
+<!-- src/app/pages/library-grid/library-grid.component.html -->
 <style>
 @keyframes spin {
   from { transform: rotate(0deg); }
@@ -8,79 +7,27 @@
 </style>
 
 <div class="library-grid-container">
-  <div class="header">
-    <div>
-      <h2><mat-icon style="vertical-align:middle;margin-right:6px">menu_book</mat-icon>Suraksha Library - Seat Management</h2>
-      <!-- <p class="subtitle" *ngIf="authService.canEdit()">Click empty seats to register new students | Click occupied seats to view profiles</p> 
-      <p class="subtitle" *ngIf="!authService.canEdit()">Viewing library seat occupancy and student attendance</p>-->
+  <div class="sl-toolbar">
+    <div class="sl-chips">
+      <span class="sl-chip ok" title="Free Full Day"><mat-icon>chair</mat-icon>{{ getFreeFullDaySeatsCount() }}</span>
+      <span class="sl-chip busy" title="Occupied Full Day"><mat-icon>check_circle</mat-icon>{{ getOccupiedFullDaySeatsCount() }}</span>
+      <span class="sl-chip ok" title="Free Half Day"><mat-icon>schedule</mat-icon>{{ getFreeHalfDaySeatsCount() }}</span>
+      <span class="sl-chip busy" title="Occupied Half Day"><mat-icon>timer</mat-icon>{{ getOccupiedHalfDaySeatsCount() }}</span>
+      <span class="sl-chip neutral" title="Boys"><mat-icon>man</mat-icon>{{ getTotalMalesCount() }}</span>
+      <span class="sl-chip neutral" title="Girls"><mat-icon>woman</mat-icon>{{ getTotalFemalesCount() }}</span>
     </div>
-    
-    <!-- Statistics Summary -->
-    <div class="stats-summary">
-      <div class="stat-card">
-        <div class="stat-icon"><mat-icon>chair</mat-icon></div>
-        <div class="stat-content">
-          <div class="stat-label">Free Full Day</div>
-          <div class="stat-value">{{ getFreeFullDaySeatsCount() }}</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><mat-icon>check_circle</mat-icon></div>
-        <div class="stat-content">
-          <div class="stat-label">Occupied Full Day</div>
-          <div class="stat-value">{{ getOccupiedFullDaySeatsCount() }}</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><mat-icon>schedule</mat-icon></div>
-        <div class="stat-content">
-          <div class="stat-label">Free Half Day</div>
-          <div class="stat-value">{{ getFreeHalfDaySeatsCount() }}</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><mat-icon>timer</mat-icon></div>
-        <div class="stat-content">
-          <div class="stat-label">Occupied Half Day</div>
-          <div class="stat-value">{{ getOccupiedHalfDaySeatsCount() }}</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><mat-icon>man</mat-icon></div>
-        <div class="stat-content">
-          <div class="stat-label">Total Boys</div>
-          <div class="stat-value">{{ getTotalMalesCount() }}</div>
-        </div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><mat-icon>woman</mat-icon></div>
-        <div class="stat-content">
-          <div class="stat-label">Total Girls</div>
-          <div class="stat-value">{{ getTotalFemalesCount() }}</div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="header-actions">
-      <button (click)="openMyAttendanceModal()" class="btn btn-primary">
-        <mat-icon>how_to_reg</mat-icon> Mark My Attendance
+    <div class="sl-icon-actions">
+      <button type="button" (click)="openMyAttendanceModal()" class="sl-icon-btn primary" title="Mark attendance" aria-label="Mark attendance">
+        <mat-icon>how_to_reg</mat-icon>
       </button>
-      <button (click)="openComplaintDialog()" class="btn btn-warning">
-        <mat-icon>report_problem</mat-icon> Lodge Complaint
+      <button *ngIf="isAdmin()" type="button" (click)="openComplaintDialog()" class="sl-icon-btn warn" title="Lodge complaint" aria-label="Lodge complaint">
+        <mat-icon>report_problem</mat-icon>
       </button>
-      <button *ngIf="preview" routerLink="/study/calendar" class="btn btn-info"><mat-icon>event_note</mat-icon> Student tools</button>
-      <button routerLink="/resources" class="btn btn-info">
-        <mat-icon>auto_stories</mat-icon> Library Resources
+      <button *ngIf="isAdmin()" type="button" (click)="toggleBulkOperations()" class="sl-icon-btn" [class.active]="showBulkOperations" title="Bulk operations" aria-label="Bulk operations">
+        <mat-icon>checklist</mat-icon>
       </button>
-      <button (click)="loadSeats()" class="btn-refresh"><mat-icon>refresh</mat-icon> Refresh</button>
-      <button *ngIf="isAdmin()" routerLink="/library-complaints" class="btn btn-warning">
-        <mat-icon>report_problem</mat-icon> View Complaints
-      </button>
-      <button *ngIf="isAdmin()" routerLink="/library-bulk-whatsapp" class="btn btn-whatsapp">
-        <mat-icon>send</mat-icon> Bulk WhatsApp
-      </button>
-      <button *ngIf="isAdmin()" (click)="toggleBulkOperations()" class="btn-bulk">
-        <mat-icon>checklist</mat-icon> Bulk Operations
+      <button type="button" (click)="loadSeats()" class="sl-icon-btn" title="Refresh" aria-label="Refresh">
+        <mat-icon>refresh</mat-icon>
       </button>
     </div>
   </div>
@@ -115,8 +62,8 @@
         <button (click)="executeBulkRelease()" [disabled]="saving" class="btn btn-danger">
           <mat-icon>logout</mat-icon> Release {{ selectedSeats.length }} Seats
         </button>
-        <button (click)="sendBulkWhatsAppMessages()" class="btn btn-success">
-          <mat-icon>send</mat-icon> Open Bulk WhatsApp
+        <button (click)="sendBulkWhatsAppMessages()" class="btn btn-primary">
+          <mat-icon>campaign</mat-icon> Send Notice / Reminder
         </button>
       </div>
     </div>
@@ -507,26 +454,26 @@
         <div class="form-group">
           <label>Shift Type <span class="required">*</span></label>
           <select [(ngModel)]="additionalFeePayment.shift_type" (change)="onShiftTypeChange()" class="form-control">
-            <option value="full_time"><mat-icon style='font-size: 14px; vertical-align: middle;'>wb_sunny</mat-icon> Full Day (<mat-icon style='font-size: 14px; vertical-align: middle;'>currency_rupee</mat-icon> 450)</option>
-            <option value="first_half"><mat-icon style='font-size: 14px; vertical-align: middle;'>light_mode</mat-icon> Morning Shift (<mat-icon style='font-size: 14px; vertical-align: middle;'>currency_rupee</mat-icon>250)</option>
-            <option value="second_half"><mat-icon style='font-size: 14px; vertical-align: middle;'>nights_stay</mat-icon> Evening Shift (<mat-icon style='font-size: 14px; vertical-align: middle;'>currency_rupee</mat-icon>250)</option>
+            <option value="full_time">Full Day (₹450/mo)</option>
+            <option value="first_half">Morning Shift (₹250/mo)</option>
+            <option value="second_half">Evening Shift (₹250/mo)</option>
           </select>
         </div>
 
         <div class="form-group">
-          <label>Amount (<mat-icon style="font-size: 14px; vertical-align: middle;">currency_rupee</mat-icon>) <span class="required">*</span></label>
-          <input type="number" [(ngModel)]="additionalFeePayment.amount_paid" class="form-control" min="1" readonly>
-          <small class="text-muted">Amount is auto-set based on shift type</small>
+          <label>Amount (₹) <span class="required">*</span></label>
+          <input type="number" [(ngModel)]="additionalFeePayment.amount_paid" class="form-control" min="1" [readonly]="additionalFeePayment.payment_mode === 'razorpay'">
+          <small class="text-muted">Auto-calculated from shift type &amp; subscription period</small>
         </div>
 
         <div class="form-group">
           <label>Subscription Period <span class="required">*</span></label>
-          <select [(ngModel)]="additionalFeePayment.months" class="form-control">
-            <option [value]="1" selected>1 Month ({{ getDaysInSubscription(1) }} days)</option>
-            <option [value]="2">2 Months ({{ getDaysInSubscription(2) }} days)</option>
-            <option [value]="3">3 Months ({{ getDaysInSubscription(3) }} days)</option>
-            <option [value]="6">6 Months ({{ getDaysInSubscription(6) }} days)</option>
-            <option [value]="12">12 Months ({{ getDaysInSubscription(12) }} days)</option>
+          <select [(ngModel)]="additionalFeePayment.months" (change)="onShiftTypeChange()" class="form-control">
+            <option [ngValue]="1">1 Month ({{ getDaysInSubscription(1) }} days)</option>
+            <option [ngValue]="2">2 Months ({{ getDaysInSubscription(2) }} days)</option>
+            <option [ngValue]="3">3 Months ({{ getDaysInSubscription(3) }} days)</option>
+            <option [ngValue]="6">6 Months ({{ getDaysInSubscription(6) }} days)</option>
+            <option [ngValue]="12">12 Months ({{ getDaysInSubscription(12) }} days)</option>
           </select>
           <small class="text-muted">Valid until: {{ calculateExpiryDate(additionalFeePayment.months) | date:'dd MMM yyyy' }}</small>
         </div>
@@ -534,15 +481,23 @@
         <div class="form-group">
           <label>Payment Mode <span class="required">*</span></label>
           <select [(ngModel)]="additionalFeePayment.payment_mode" class="form-control">
-            <option value="cash"><mat-icon style='font-size: 14px; vertical-align: middle;'>payments</mat-icon> Cash</option>
-            <option value="upi"><mat-icon style='font-size: 14px; vertical-align: middle;'>qr_code</mat-icon> UPI</option>
-            <option value="card"><mat-icon style='font-size: 14px; vertical-align: middle;'>credit_card</mat-icon> Card</option>
+            <option value="razorpay">Online · Razorpay (UPI, Cards, Net banking)</option>
+            <option value="cash">Cash</option>
+            <option value="upi">UPI (Direct / Desk)</option>
+            <option value="card">Card</option>
           </select>
         </div>
 
-        <div class="form-group" *ngIf="additionalFeePayment.payment_mode !== 'cash'">
+        <div class="form-group" *ngIf="additionalFeePayment.payment_mode !== 'cash' && additionalFeePayment.payment_mode !== 'razorpay'">
           <label>Transaction Reference</label>
           <input type="text" [(ngModel)]="additionalFeePayment.transaction_reference" class="form-control" placeholder="Transaction ID / Reference Number">
+        </div>
+
+        <div class="alert alert-info" *ngIf="additionalFeePayment.payment_mode === 'razorpay'">
+          <small>
+            <mat-icon style="font-size: 14px; vertical-align: middle;">lock</mat-icon>
+            Opens secure Razorpay Checkout. Receipt, cash ledger &amp; seat expiry update automatically once payment is captured.
+          </small>
         </div>
 
         <div class="alert" [ngClass]="{'alert-danger': isSubscriptionOverdue(), 'alert-info': !isSubscriptionOverdue()}">
@@ -572,7 +527,7 @@
       <div class="modal-footer">
         <button (click)="closeModal()" class="btn btn-secondary">Cancel</button>
         <button (click)="submitFeePayment()" [disabled]="saving" class="btn btn-success">
-          {{ saving ? 'Processing...' : '' }}<ng-container *ngIf="!saving"><mat-icon style='font-size: 16px; vertical-align: middle;'>payments</mat-icon> Pay <mat-icon style='font-size: 16px; vertical-align: middle;'>currency_rupee</mat-icon>{{ additionalFeePayment.amount_paid }}</ng-container>
+          {{ saving ? 'Processing...' : '' }}<ng-container *ngIf="!saving"><mat-icon style='font-size: 16px; vertical-align: middle;'>{{ additionalFeePayment.payment_mode === 'razorpay' ? 'lock' : 'payments' }}</mat-icon> {{ additionalFeePayment.payment_mode === 'razorpay' ? 'Pay Online' : 'Pay' }} ₹{{ additionalFeePayment.amount_paid }}</ng-container>
         </button>
       </div>
     </div>
@@ -661,5 +616,5 @@
 
 
 </div>
-<app-lib-footer></app-lib-footer>
+
 

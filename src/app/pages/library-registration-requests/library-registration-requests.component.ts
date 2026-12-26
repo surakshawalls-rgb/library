@@ -55,7 +55,7 @@ export class LibraryRegistrationRequestsComponent implements OnInit, OnDestroy {
 
   async ngOnInit(): Promise<void> {
     if (!this.canManageRequests()) {
-      this.router.navigate(['/library-grid']);
+      this.router.navigate(['/admin/seats']);
       return;
     }
 

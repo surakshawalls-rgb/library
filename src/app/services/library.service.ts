@@ -149,8 +149,6 @@ export interface ApproveLibraryRegistrationRequestInput {
 
 @Injectable({ providedIn: 'root' })
 export class LibraryService {
-  private SEATS_CACHE_KEY = 'library_seats_cache';
-  private CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
   private platformId = inject(PLATFORM_ID);
 
   constructor(
@@ -163,47 +161,7 @@ export class LibraryService {
   // CACHE MANAGEMENT
   // ========================================
 
-  private getCachedSeats(): LibrarySeat[] | null {
-    if (!isPlatformBrowser(this.platformId)) return null;
-    try {
-      const cached = sessionStorage.getItem(this.SEATS_CACHE_KEY);
-      if (!cached) return null;
-
-      const { data, timestamp } = JSON.parse(cached);
-      
-      // Check if cache is still valid
-      if (Date.now() - timestamp > this.CACHE_DURATION) {
-        sessionStorage.removeItem(this.SEATS_CACHE_KEY);
-        return null;
-      }
-      
-      return data;
-    } catch {
-      return null;
-    }
-  }
-
-  private setCachedSeats(seats: LibrarySeat[]) {
-    if (!isPlatformBrowser(this.platformId)) return;
-    try {
-      sessionStorage.setItem(this.SEATS_CACHE_KEY, JSON.stringify({
-        data: seats,
-        timestamp: Date.now()
-      }));
-    } catch (error) {
-      // Silently fail if sessionStorage is full
-    }
-  }
-
-  clearSeatsCache() {
-    if (isPlatformBrowser(this.platformId)) {
-      sessionStorage.removeItem(this.SEATS_CACHE_KEY);
-    }
-  }
-
-  // ========================================
-  // STUDENT MANAGEMENT
-  // ========================================
+  clearSeatsCache() { if (isPlatformBrowser(this.platformId)) sessionStorage.removeItem('library_seats_cache'); }
 
   async getAllStudents(status?: 'active' | 'inactive'): Promise<LibraryStudent[]> {
     try {
@@ -570,15 +528,7 @@ export class LibraryService {
 
   async getAllSeats(useCache: boolean = true): Promise<LibrarySeat[]> {
     try {
-      // Check cache if enabled
-      if (useCache) {
-        const cached = this.getCachedSeats();
-        if (cached) {
-          return cached;
-        }
-      }
-
-      // Fetch from database
+      // Seat records are never persisted in shared browser storage.
       const { data, error } = await this.supabase.supabase
         .from('library_seats')
         .select(`
@@ -595,11 +545,6 @@ export class LibraryService {
       }
       
       const seats = data || [];
-      
-      // Cache the result
-      if (useCache) {
-        this.setCachedSeats(seats);
-      }
       
       return seats;
     } catch (error: any) {
