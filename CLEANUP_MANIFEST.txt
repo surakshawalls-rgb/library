@@ -1,0 +1,16 @@
+src/app/app.css.bak
+src/app/app.html.bak
+src/app/components/domain-workspace-shell/domain-workspace-shell.component.css
+src/app/components/domain-workspace-shell/domain-workspace-shell.component.html
+src/app/components/domain-workspace-shell/domain-workspace-shell.component.ts
+src/app/pages/library-bulk-whatsapp/library-bulk-whatsapp.component.html.bak-20261015-215532
+src/app/pages/library-bulk-whatsapp/library-bulk-whatsapp.component.html.bak-20261017-220511
+src/app/pages/library-bulk-whatsapp/library-bulk-whatsapp.component.ts.bak-20261015-215532
+src/app/pages/library-bulk-whatsapp/library-bulk-whatsapp.component.ts.bak-20261017-220511
+src/app/pages/library-grid/library-grid.component.css.old
+src/app/pages/login/login.component.css.old
+src/app/services/whatsapp.service.ts.bak-20261015-215531
+src/app/services/whatsapp.service.ts.bak-20261015-221758
+src/app/services/whatsapp.service.ts.bak-20261015-221958
+src/app/services/whatsapp.service.ts.bak-20261015-222430
+src/app/services/whatsapp.service.ts.bak-20261017-220511

@@ -45,18 +45,28 @@
     "@capacitor/push-notifications": "6.0.5",
     "@supabase/supabase-js": "^2.93.3",
     "date-fns": "^4.1.0",
+    "material-icons": "^1.13.14",
     "ngx-toastr": "^17.0.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
-    "zone.js": "^0.16.0"
+    "zone.js": "^0.13.3"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "^16.2.12",
     "@angular/cli": "^16.2.12",
     "@angular/compiler-cli": "^16.2.12",
     "@angular/material": "^16.2.12",
+    "@angular/platform-browser-dynamic": "^16.2.12",
     "@capacitor/assets": "^3.0.5",
+    "@types/jasmine": "4.3",
+    "jasmine-core": "4.6",
     "jsdom": "^27.1.0",
+    "karma": "6.4",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-coverage": "^2.2.1",
+    "karma-jasmine": "^5.1.0",
+    "karma-jasmine-html-reporter": "^2.3.0",
+    "playwright-core": "1.55",
     "typescript": "~5.1.6"
   }
 }

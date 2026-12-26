@@ -95,6 +95,6 @@ export class LoginComponent {
   }
 
   private redirectBasedOnRole(): void {
-    this.router.navigate(['/library-grid']);
+    this.router.navigate([this.authService.hasAccess('library') ? '/library-grid' : '/library']);
   }
 }

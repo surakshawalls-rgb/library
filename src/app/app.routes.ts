@@ -81,6 +81,13 @@ export const routes: Routes = [
     canActivate: [authGuard, adminGuard]
   },
 
+  {
+    path: 'library',
+    pathMatch: 'full',
+    loadComponent: () => import('./pages/library-public/library-public.component')
+      .then(m => m.LibraryPublicComponent)
+  },
+
   // Public digital library
   {
     path: 'library/resources',

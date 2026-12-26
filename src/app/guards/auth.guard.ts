@@ -25,7 +25,7 @@ export const loginGuard = () => {
       return true;
     }
 
-    router.navigate(['/library-grid']);
+    router.navigate([authService.hasAccess('library') ? '/library-grid' : '/library']);
     return false;
   });
 };

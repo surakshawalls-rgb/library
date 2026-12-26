@@ -29,10 +29,11 @@
                 "glob": "**/*",
                 "input": "public",
                 "output": "/"
-              },
+              }
             ],
             "styles": [
-              "node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
+              "src/styles.scss",
+              "node_modules/material-icons/iconfont/filled.css",
               "node_modules/ngx-toastr/toastr.css",
               "src/styles.css"
             ]
@@ -45,7 +46,7 @@
                   "minify": true,
                   "inlineCritical": false
                 },
-                "fonts": true
+                "fonts": false
               },
               "outputHashing": "all",
               "sourceMap": false,
@@ -90,7 +91,12 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma"
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": ["zone.js", "zone.js/testing"],
+            "tsConfig": "tsconfig.spec.json",
+            "browsers": "ChromeHeadless"
+          }
         }
       }
     }
