@@ -139,51 +139,53 @@ async function storeEvent(event: WebhookStatusEvent) {
     .limit(1)
 
   if (error) {
-    console.error('[whatsapp-webhook] Failed to fetch tracked message', error)
+    throw new Error(`Failed to fetch tracked message: ${error.message}`)
   }
 
   const existing = data?.[0]
+  if (!existing) {
+    return false
+  }
+
   const messageLogId = existing?.id ?? null
 
-  if (existing) {
-    const updates: Record<string, unknown> = {
-      last_status_at: event.occurred_at,
-      last_webhook_payload: event.payload,
-    }
+  const updates: Record<string, unknown> = {
+    last_status_at: event.occurred_at,
+    last_webhook_payload: event.payload,
+  }
 
-    if (shouldApplyStatus(existing.status ?? null, event.status)) {
-      updates.status = event.status
-    }
+  if (shouldApplyStatus(existing.status ?? null, event.status)) {
+    updates.status = event.status
+  }
 
-    if (event.status === 'sent' && !existing.sent_at) {
-      updates.sent_at = event.occurred_at
-    }
+  if (event.status === 'sent' && !existing.sent_at) {
+    updates.sent_at = event.occurred_at
+  }
 
-    if (event.status === 'delivered' && !existing.delivered_at) {
-      updates.delivered_at = event.occurred_at
-    }
+  if (event.status === 'delivered' && !existing.delivered_at) {
+    updates.delivered_at = event.occurred_at
+  }
 
-    if (event.status === 'read' && !existing.read_at) {
-      updates.read_at = event.occurred_at
-    }
+  if (event.status === 'read' && !existing.read_at) {
+    updates.read_at = event.occurred_at
+  }
 
-    if (event.status === 'failed') {
-      if (!existing.failed_at) {
-        updates.failed_at = event.occurred_at
-      }
-      if (event.error_message) {
-        updates.provider_error = event.error_message
-      }
+  if (event.status === 'failed') {
+    if (!existing.failed_at) {
+      updates.failed_at = event.occurred_at
     }
-
-    const { error: updateError } = await adminClient
-      .from('whatsapp_message_logs')
-      .update(updates)
-      .eq('id', existing.id)
-
-    if (updateError) {
-      console.error('[whatsapp-webhook] Failed to update tracked message', updateError)
+    if (event.error_message) {
+      updates.provider_error = event.error_message
     }
+  }
+
+  const { error: updateError } = await adminClient
+    .from('whatsapp_message_logs')
+    .update(updates)
+    .eq('id', existing.id)
+
+  if (updateError) {
+    throw new Error(`Failed to update tracked message: ${updateError.message}`)
   }
 
   const { error: eventError } = await adminClient
@@ -200,8 +202,10 @@ async function storeEvent(event: WebhookStatusEvent) {
     }])
 
   if (eventError) {
-    console.error('[whatsapp-webhook] Failed to persist webhook event', eventError)
+    throw new Error(`Failed to persist webhook event: ${eventError.message}`)
   }
+
+  return true
 }
 
 Deno.serve(async (req: Request) => {
@@ -247,8 +251,27 @@ Deno.serve(async (req: Request) => {
 
   const events = extractStatusEvents(payload)
 
-  for (const event of events) {
-    await storeEvent(event)
+  try {
+    let unmatchedEvent = false
+    for (const event of events) {
+      if (!await storeEvent(event)) {
+        unmatchedEvent = true
+        console.warn('[whatsapp-webhook] Message log not found; asking Meta to retry', event.wa_message_id)
+      }
+    }
+
+    if (unmatchedEvent) {
+      return new Response('Message log not ready; retry webhook', {
+        status: 503,
+        headers: { ...CORS_HEADERS, 'Retry-After': '5' },
+      })
+    }
+  } catch (error) {
+    console.error('[whatsapp-webhook] Failed to process status event', error)
+    return new Response('Failed to process webhook; retry', {
+      status: 500,
+      headers: CORS_HEADERS,
+    })
   }
 
   return new Response('EVENT_RECEIVED', {

@@ -8,7 +8,7 @@
 }
 
 .notification-button mat-icon {
-  color: #667eea;
+  color: var(--sl-primary, #4f46e5);
   font-size: 24px;
   width: 24px;
   height: 24px;
@@ -36,7 +36,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--sl-primary, #4f46e5) 0%, #764ba2 100%);
   color: white;
 }
 
@@ -86,7 +86,7 @@
 
 .notification-item.unread {
   background-color: #f0f4ff;
-  border-left-color: #667eea;
+  border-left-color: var(--sl-primary, #4f46e5);
 }
 
 .notification-item.unread:hover {
@@ -113,7 +113,7 @@
 }
 
 .unread-tick {
-  color: #667eea;
+  color: var(--sl-primary, #4f46e5);
   font-weight: bold;
   margin-right: 6px;
   font-size: 14px;
@@ -168,7 +168,7 @@
 
 .loading-icon {
   animation: spin 1s linear infinite;
-  color: #667eea;
+  color: var(--sl-primary, #4f46e5);
 }
 
 @keyframes spin {

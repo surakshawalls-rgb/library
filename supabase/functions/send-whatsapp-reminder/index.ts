@@ -27,6 +27,7 @@ interface StudentTarget {
 }
 
 interface BulkRequest {
+  request_id: string
   students: StudentTarget[]
   mode: 'template' | 'text'
   template_name?: string
@@ -40,13 +41,6 @@ interface SendOutcome {
   success: boolean
   wa_message_id?: string
   error?: string
-}
-
-interface TemplateSendAttempt {
-  outcome: SendOutcome
-  usedLanguage: string
-  attemptedLanguages: string[]
-  requestPayload: Record<string, unknown>
 }
 
 interface SendResult {
@@ -96,6 +90,97 @@ const adminClient = SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
     })
   : null
 
+const TEMPLATE_PARAMETER_COUNTS: Record<string, number> = {
+  library_renewal_notice: 0,
+  library_welcome_message: 1,
+  library_happy_birthday: 1,
+  library_concern_notice: 1,
+  library_fee_reminder: 1,
+  library_holiday_notice: 0,
+}
+
+function validateBulkRequest(value: unknown): string | null {
+  if (value === null || typeof value !== 'object') {
+    return 'Request body must be a JSON object.'
+  }
+
+  const request = value as Record<string, unknown>
+  if (typeof request.request_id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(request.request_id)) {
+    return 'request_id must be a UUID so retries can be deduplicated.'
+  }
+
+  if (request.mode !== 'template' && request.mode !== 'text') {
+    return 'mode must be template or text.'
+  }
+
+  if (!Array.isArray(request.students) || request.students.length === 0) {
+    return 'students array is required and must not be empty.'
+  }
+
+  for (const [index, student] of request.students.entries()) {
+    if (student === null || typeof student !== 'object') {
+      return `students[${index}] must be an object.`
+    }
+
+    const target = student as Record<string, unknown>
+    if (typeof target.phone !== 'string' || !target.phone.trim()) {
+      return `students[${index}].phone is required.`
+    }
+    if (typeof target.name !== 'string' || !target.name.trim()) {
+      return `students[${index}].name is required.`
+    }
+    if (target.expiry_date !== undefined && typeof target.expiry_date !== 'string') {
+      return `students[${index}].expiry_date must be a string.`
+    }
+  }
+
+  if (request.mode === 'template') {
+    if (typeof request.template_name !== 'string' || !/^[a-z0-9_]+$/.test(request.template_name.trim())) {
+      return 'template_name is required and must contain only lowercase letters, numbers, and underscores.'
+    }
+    if (typeof request.template_language !== 'string' || !/^[a-z]{2,3}(?:_[A-Z]{2})?$/.test(request.template_language.trim())) {
+      return 'template_language is required and must be a valid language code such as en or en_US.'
+    }
+    if (!Array.isArray(request.template_params) || !request.template_params.every(param => typeof param === 'string')) {
+      return 'template_params must be an array of strings (use an empty array for templates without variables).'
+    }
+
+    const expectedParameterCount = TEMPLATE_PARAMETER_COUNTS[request.template_name.trim()]
+    if (expectedParameterCount !== undefined && request.template_params.length !== expectedParameterCount) {
+      return `Template "${request.template_name}" requires ${expectedParameterCount} body parameter(s); received ${request.template_params.length}.`
+    }
+
+    for (const [studentIndex, student] of request.students.entries()) {
+      const target = student as Record<string, unknown>
+      for (const [paramIndex, param] of request.template_params.entries()) {
+        const value = param.trim()
+        if (!value) {
+          return `template_params[${paramIndex}] must not be empty.`
+        }
+        if (value === '{name}' && request.use_student_values === true && !(target.name as string).trim()) {
+          return `students[${studentIndex}].name is required by template parameter ${paramIndex + 1}.`
+        }
+        if (value === '{expiry_date}' && request.use_student_values === true && !(target.expiry_date as string | undefined)?.trim()) {
+          return `students[${studentIndex}].expiry_date is required by template parameter ${paramIndex + 1}.`
+        }
+        if (/^\{(?:name|expiry_date|phone)\}$/.test(value) && request.use_student_values !== true) {
+          return `template_params[${paramIndex}] is a student placeholder but use_student_values is not enabled.`
+        }
+      }
+    }
+  } else if (typeof request.text_message !== 'string' || !request.text_message.trim()) {
+    return 'text_message is required for text mode.'
+  }
+
+  return null
+}
+
+async function fingerprintRequest(request: BulkRequest): Promise<string> {
+  const input = new TextEncoder().encode(JSON.stringify(request))
+  const digest = await crypto.subtle.digest('SHA-256', input)
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
 function buildIndianPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, '')
 
@@ -131,14 +216,40 @@ async function callWhatsApp(body: Record<string, unknown>): Promise<SendOutcome>
     body: JSON.stringify(body),
   })
 
-  const json: any = await res.json()
-  if (res.ok && json.messages?.[0]?.id) {
-    return { success: true, wa_message_id: json.messages[0].id }
+  const json: unknown = await res.json()
+  const responseBody = json !== null && typeof json === 'object'
+    ? json as Record<string, unknown>
+    : {}
+  const messages = Array.isArray(responseBody.messages) ? responseBody.messages : []
+  const firstMessage = messages[0]
+  if (
+    res.ok
+    && firstMessage !== null
+    && typeof firstMessage === 'object'
+    && typeof (firstMessage as Record<string, unknown>).id === 'string'
+  ) {
+    return { success: true, wa_message_id: (firstMessage as Record<string, string>).id }
   }
+
+  const providerError = responseBody.error !== null && typeof responseBody.error === 'object'
+    ? responseBody.error as Record<string, unknown>
+    : {}
+  const providerCode = providerError.code
+  const providerMessage = typeof providerError.message === 'string'
+    ? providerError.message
+    : JSON.stringify(json) ?? 'Unknown Meta API error'
+  const providerDetails = providerError.error_data !== null && typeof providerError.error_data === 'object'
+    ? (providerError.error_data as Record<string, unknown>).details
+    : undefined
+  const error = [
+    providerCode !== undefined ? `Meta error ${providerCode}` : 'Meta error',
+    providerMessage,
+    typeof providerDetails === 'string' ? providerDetails : undefined,
+  ].filter(Boolean).join(': ')
 
   return {
     success: false,
-    error: json.error?.message ?? JSON.stringify(json),
+    error,
   }
 }
 
@@ -147,107 +258,23 @@ function isMissingTemplateTranslation(error?: string): boolean {
   return error.includes('132001') || /template name does not exist in the translation/i.test(error)
 }
 
-function buildLanguageCandidates(rawLanguage?: string): string[] {
-  const language = (rawLanguage ?? '').trim()
-  const candidates: string[] = []
-  const push = (value: string) => {
-    if (value && !candidates.includes(value)) {
-      candidates.push(value)
-    }
-  }
-
-  if (language) {
-    push(language)
-
-    const normalised = language.replace('-', '_')
-    push(normalised)
-
-    const [base, region] = normalised.split('_')
-    if (base) {
-      push(base.toLowerCase())
-    }
-
-    if (base && region) {
-      push(`${base.toLowerCase()}_${region.toUpperCase()}`)
-    }
-
-    if (base?.toLowerCase() === 'en') {
-      push('en_US')
-    }
-  }
-
-  if (candidates.length === 0) {
-    push('en_US')
-  }
-
-  return candidates
-}
-
-async function sendTemplateWithFallback(
+async function sendTemplate(
   phone: string,
   name: string,
   language: string,
   components: Array<Record<string, unknown>>
-): Promise<TemplateSendAttempt> {
-  const attemptedLanguages = buildLanguageCandidates(language)
-
-  let lastOutcome: SendOutcome = { success: false, error: 'Unknown template send failure' }
-  let lastPayload: Record<string, unknown> = {
+): Promise<{ outcome: SendOutcome; requestPayload: Record<string, unknown> }> {
+  const requestPayload = {
     messaging_product: 'whatsapp',
     to: phone,
     type: 'template',
     template: {
       name,
-      language: { code: attemptedLanguages[0] ?? 'en_US' },
+      language: { code: language },
       ...(components.length > 0 ? { components } : {}),
     },
   }
-  let usedLanguage = attemptedLanguages[0] ?? 'en_US'
-
-  for (const candidateLanguage of attemptedLanguages) {
-    const payload = {
-      messaging_product: 'whatsapp',
-      to: phone,
-      type: 'template',
-      template: {
-        name,
-        language: { code: candidateLanguage },
-        ...(components.length > 0 ? { components } : {}),
-      },
-    }
-
-    const outcome = await callWhatsApp(payload)
-    lastOutcome = outcome
-    lastPayload = payload
-    usedLanguage = candidateLanguage
-
-    if (outcome.success) {
-      return {
-        outcome,
-        usedLanguage,
-        attemptedLanguages,
-        requestPayload: payload,
-      }
-    }
-
-    if (!isMissingTemplateTranslation(outcome.error)) {
-      break
-    }
-  }
-
-  if (lastOutcome.error && attemptedLanguages.length > 1 && isMissingTemplateTranslation(lastOutcome.error)) {
-    lastOutcome = {
-      ...lastOutcome,
-      error: `${lastOutcome.error}. Tried languages: ${attemptedLanguages.join(', ')}`,
-    }
-  }
-
-  return {
-    outcome: lastOutcome,
-    usedLanguage,
-    attemptedLanguages,
-    requestPayload: lastPayload,
-  }
+  return { outcome: await callWhatsApp(requestPayload), requestPayload }
 }
 
 function sleep(ms: number) {
@@ -333,9 +360,9 @@ Deno.serve(async (req: Request) => {
     )
   }
 
-  let payload: BulkRequest
+  let body: unknown
   try {
-    payload = await req.json()
+    body = await req.json()
   } catch {
     return new Response(
       JSON.stringify({ error: 'Invalid JSON body' }),
@@ -343,7 +370,24 @@ Deno.serve(async (req: Request) => {
     )
   }
 
+  const validationError = validateBulkRequest(body)
+  if (validationError) {
+    return new Response(
+      JSON.stringify({ error: validationError }),
+      { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+    )
+  }
+
+  if (!adminClient) {
+    return new Response(
+      JSON.stringify({ error: 'Database access is required for logging and duplicate-send protection.' }),
+      { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+    )
+  }
+
+  const payload = body as BulkRequest
   const {
+    request_id,
     students,
     mode,
     template_name,
@@ -353,10 +397,51 @@ Deno.serve(async (req: Request) => {
     text_message,
   } = payload
 
-  if (!Array.isArray(students) || students.length === 0) {
+  const requestFingerprint = await fingerprintRequest(payload)
+  const { error: claimError } = await adminClient
+    .from('whatsapp_request_idempotency')
+    .insert({ request_id, request_fingerprint: requestFingerprint })
+
+  if (claimError) {
+    if (claimError.code !== '23505') {
+      console.error('[send-whatsapp-reminder] Failed to register idempotency key', claimError)
+      return new Response(
+        JSON.stringify({ error: 'Unable to register this send request for duplicate protection.' }),
+        { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    const { data: previousRequest, error: lookupError } = await adminClient
+      .from('whatsapp_request_idempotency')
+      .select('request_fingerprint, response')
+      .eq('request_id', request_id)
+      .maybeSingle()
+
+    if (lookupError) {
+      console.error('[send-whatsapp-reminder] Failed to retrieve idempotent response', lookupError)
+      return new Response(
+        JSON.stringify({ error: 'Unable to verify whether this send request has already completed.' }),
+        { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    if (previousRequest?.request_fingerprint !== requestFingerprint) {
+      return new Response(
+        JSON.stringify({ error: 'This request_id was already used for a different message request. No messages were resent.' }),
+        { status: 409, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      )
+    }
+
+    if (previousRequest?.response) {
+      return new Response(
+        JSON.stringify(previousRequest.response),
+        { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      )
+    }
+
     return new Response(
-      JSON.stringify({ error: 'students array is required and must not be empty' }),
-      { status: 400, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: 'This request is already processing or its final result is uncertain. Check its message logs before creating a new send request.' }),
+      { status: 409, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
     )
   }
 
@@ -389,8 +474,8 @@ Deno.serve(async (req: Request) => {
         student_name: student.name,
         recipient_phone: student.phone,
         mode,
-        template_name: mode === 'template' ? ((template_name ?? '').trim() || 'hello_world') : null,
-        template_language: mode === 'template' ? ((template_language ?? '').trim() || 'en_US') : null,
+        template_name: mode === 'template' ? (template_name ?? '').trim() : null,
+        template_language: mode === 'template' ? (template_language ?? '').trim() : null,
         template_params: mode === 'template' ? (template_params ?? []) : [],
         text_message: mode === 'text' ? text_message ?? null : null,
         request_payload: {
@@ -434,8 +519,8 @@ Deno.serve(async (req: Request) => {
         student_name: student.name,
         recipient_phone: phone,
         mode,
-        template_name: ((template_name ?? '').trim() || 'hello_world'),
-        template_language: ((template_language ?? '').trim() || 'en_US'),
+        template_name: (template_name ?? '').trim(),
+        template_language: (template_language ?? '').trim(),
         template_params: template_params ?? [],
         text_message: null,
         request_payload: {
@@ -467,13 +552,13 @@ Deno.serve(async (req: Request) => {
       let requestPayload: Record<string, unknown>
 
       if (mode === 'template') {
-        const name = (template_name ?? '').trim() || 'hello_world'
-        const language = (template_language ?? '').trim() || 'en_US'
+        const name = (template_name ?? '').trim()
+        const language = (template_language ?? '').trim()
         resolvedTemplateName = name
 
         let components: Array<Record<string, unknown>> = []
         if (template_params && template_params.length > 0) {
-          resolvedTemplateParams = [...template_params]
+          resolvedTemplateParams = template_params.map(param => param.trim())
           if (use_student_values) {
             resolvedTemplateParams = resolvedTemplateParams.map(param =>
               param === '{name}' ? student.name :
@@ -488,10 +573,10 @@ Deno.serve(async (req: Request) => {
           }]
         }
 
-        const templateAttempt = await sendTemplateWithFallback(phone, name, language, components)
+        const templateAttempt = await sendTemplate(phone, name, language, components)
         outcome = templateAttempt.outcome
         requestPayload = templateAttempt.requestPayload
-        resolvedTemplateLanguage = templateAttempt.usedLanguage
+        resolvedTemplateLanguage = language
 
         if (!outcome.success && isMissingTemplateTranslation(outcome.error)) {
           templateUnavailableError = outcome.error
@@ -597,8 +682,8 @@ Deno.serve(async (req: Request) => {
         student_name: student.name,
         recipient_phone: phone,
         mode,
-        template_name: mode === 'template' ? ((template_name ?? '').trim() || 'hello_world') : null,
-        template_language: mode === 'template' ? ((template_language ?? '').trim() || 'en_US') : null,
+        template_name: mode === 'template' ? (template_name ?? '').trim() : null,
+        template_language: mode === 'template' ? (template_language ?? '').trim() : null,
         template_params: mode === 'template' ? (template_params ?? []) : [],
         text_message: mode === 'text' ? text_message ?? null : null,
         request_payload: {
@@ -625,14 +710,27 @@ Deno.serve(async (req: Request) => {
   const trackingEnabled = await persistMessageLogs(logRows, results)
   const sent = results.filter(result => result.success).length
   const failed = results.filter(result => !result.success).length
+  const responseBody = {
+    sent,
+    failed,
+    results,
+    ...(trackingEnabled ? { batch_id: batchId, tracking_enabled: true } : { tracking_enabled: false }),
+  }
+  const { error: completionError } = await adminClient
+    .from('whatsapp_request_idempotency')
+    .update({ response: responseBody, completed_at: new Date().toISOString() })
+    .eq('request_id', request_id)
 
-  return new Response(
-    JSON.stringify({
-      sent,
-      failed,
-      results,
-      ...(trackingEnabled ? { batch_id: batchId, tracking_enabled: true } : { tracking_enabled: false }),
-    }),
-    { status: 200, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
-  )
+  if (completionError) {
+    console.error('[send-whatsapp-reminder] Failed to save idempotent response', completionError)
+    return new Response(
+      JSON.stringify({ error: 'Messages may have been processed, but their response could not be saved. Check message logs before retrying.' }),
+      { status: 500, headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' } }
+    )
+  }
+
+  return new Response(JSON.stringify(responseBody), {
+    status: 200,
+    headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
+  })
 })

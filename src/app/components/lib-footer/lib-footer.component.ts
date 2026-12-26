@@ -100,7 +100,7 @@ import { AuthService } from '../../services/auth.service';
   `,
   styles: [`
     .lib-footer {
-      background: linear-gradient(135deg, #050e1d 0%, #0d2137 60%, #062b17 100%);
+      background: var(--sl-hero, linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%));
       color: rgba(255, 255, 255, 0.75);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin-top: 0;
@@ -145,7 +145,7 @@ import { AuthService } from '../../services/auth.service';
       gap: 2px;
     }
     .brand-name {
-      font-family: 'Syne', sans-serif;
+      font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
       font-size: 1rem;
       font-weight: 800;
       color: #ffffff;

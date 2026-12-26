@@ -5,16 +5,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
 
 :host {
-  --c-bg:       #f4f7fb;
-  --c-surface:  #ffffff;
-  --c-ink:      #0f1f38;
-  --c-muted:    #4a607e;
-  --c-border:   #dde6f0;
-  --c-brand:    #059669;
-  --c-brand-d:  #047857;
-  --c-brand-l:  #ecfdf5;
+  --c-bg:       var(--sl-background, #f8fafc);
+  --c-surface:  var(--sl-surface, #ffffff);
+  --c-ink:      var(--sl-ink, #0f172a);
+  --c-muted:    var(--sl-muted, #64748b);
+  --c-border:   var(--sl-border, #e2e8f0);
+  --c-brand:    var(--sl-primary, #4f46e5);
+  --c-brand-d:  var(--sl-primary-hover, #4338ca);
+  --c-brand-l:  var(--sl-primary-soft, #e0e7ff);
   --c-accent:   #10b981;
-  --c-hero-bg:  #050e1d;
+  --c-hero-bg:  var(--sl-navy, #0f172a);
   --r-card:     16px;
   --r-lg:       24px;
   --shadow-sm:  0 1px 3px rgba(0,0,0,.07), 0 2px 8px rgba(0,0,0,.05);
@@ -118,7 +118,7 @@
 }
 
 .hero-h1 {
-  font-family: 'Syne', 'Trebuchet MS', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: clamp(2.8rem, 5vw, 4.8rem);
   font-weight: 800;
   line-height: 1.05;
@@ -216,7 +216,7 @@
 }
 
 .stat-num {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 2rem;
   font-weight: 800;
   color: #ffffff;
@@ -278,7 +278,7 @@
 .section-label.light .label-line { background: var(--c-accent); }
 
 .section-h2 {
-  font-family: 'Syne', 'Trebuchet MS', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: clamp(1.8rem, 2.6vw, 2.6rem);
   font-weight: 800;
   color: var(--c-ink);
@@ -347,7 +347,7 @@
 .facility-icon mat-icon { font-size: 1.4rem; width: 1.4rem; height: 1.4rem; }
 
 .facility-card h3 {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 1rem;
   font-weight: 800;
   color: var(--c-ink);
@@ -412,7 +412,7 @@
 }
 
 .plan-card h3 {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 1rem;
   font-weight: 800;
   color: #ffffff;
@@ -427,7 +427,7 @@
 }
 
 .plan-price {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 2.2rem;
   font-weight: 800;
   color: var(--c-accent);
@@ -593,7 +593,7 @@
 .why-icon mat-icon { font-size: 1.4rem; width: 1.4rem; height: 1.4rem; }
 
 .why-card h3 {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 1rem;
   font-weight: 800;
   color: var(--c-ink);
@@ -657,7 +657,7 @@
 }
 
 .lib-cta-band h2 {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: clamp(2rem, 3vw, 3rem);
   font-weight: 800;
   color: #ffffff;

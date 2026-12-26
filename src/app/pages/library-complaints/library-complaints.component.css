@@ -63,10 +63,10 @@
 }
 
 .stat-card.active {
-  border-color: #2196f3;
+  border-color: var(--sl-primary, #4f46e5);
   background: linear-gradient(135deg, #f5f9ff 0%, #ffffff 100%);
   transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
 }
 
 .stat-card.pending.active {
@@ -107,7 +107,7 @@
 }
 
 .stat-card.total .stat-value {
-  color: #2196f3;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .stat-label {
@@ -283,7 +283,7 @@
 }
 
 .seat-badge {
-  background: #2196f3;
+  background: var(--sl-primary, #4f46e5);
   color: white;
   padding: 4px 12px;
   border-radius: 16px;
@@ -622,16 +622,16 @@ mat-card-actions button[color="accent"]:hover {
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
 
 :host {
-  --c-bg: #f4f7fb;
-  --c-surface: #ffffff;
-  --c-ink: #0f1f38;
-  --c-muted: #4a607e;
-  --c-border: #dde6f0;
-  --c-brand: #059669;
-  --c-brand-d: #047857;
-  --c-brand-l: #ecfdf5;
-  --c-accent: #10b981;
-  --c-hero: #050e1d;
+  --c-bg: var(--sl-background, #f8fafc);
+  --c-surface: var(--sl-surface, #ffffff);
+  --c-ink: var(--sl-ink, #0f172a);
+  --c-muted: var(--sl-muted, #64748b);
+  --c-border: var(--sl-border, #e2e8f0);
+  --c-brand: var(--sl-primary, #4f46e5);
+  --c-brand-d: var(--sl-primary-hover, #4338ca);
+  --c-brand-l: var(--sl-primary-soft, #e0e7ff);
+  --c-accent: var(--sl-gold, #f59e0b);
+  --c-hero: var(--sl-navy, #0f172a);
 }
 
 /* -- Page Shell -- */
@@ -644,7 +644,7 @@ mat-card-actions button[color="accent"]:hover {
 
 /* -- Dark Hero Header -- */
 .header {
-  background: linear-gradient(135deg, #050e1d 0%, #0d2137 55%, #062b17 100%) !important;
+  background: var(--sl-hero, linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)) !important;
   padding: 28px 40px !important;
   display: flex !important;
   align-items: center !important;
@@ -657,7 +657,7 @@ mat-card-actions button[color="accent"]:hover {
 
 .header h2 {
   flex: 1 !important;
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 1.6rem !important;
   font-weight: 800 !important;
   color: #ffffff !important;
@@ -763,7 +763,7 @@ mat-card-actions button[color="accent"]:hover {
 }
 
 .stats-bar .stat-value {
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 2.2rem !important;
   font-weight: 800 !important;
   letter-spacing: -0.03em !important;
@@ -867,7 +867,7 @@ mat-card-actions button[color="accent"]:hover {
   font-size: 1.4rem !important;
 }
 .complaint-title .type {
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 0.95rem !important;
   font-weight: 700 !important;
   color: var(--c-ink) !important;
@@ -965,3 +965,7 @@ mat-card-actions button[color="accent"]:hover {
 .header {
   padding: 24px !important;
 }
+
+/* Suraksha Indigo typography and readable surfaces. */
+:host { font-family: var(--sl-font,Inter,system-ui,sans-serif); }
+.page-title, .page-header h1, .header h2 { font-family: var(--sl-font,Inter,system-ui,sans-serif) !important; }

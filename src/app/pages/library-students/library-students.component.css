@@ -5,7 +5,7 @@
   padding: 24px;
   max-width: 1600px;
   margin: 0 auto;
-  background: #f5f7fa;
+  background: var(--sl-background, #f8fafc);
   min-height: 100vh;
 }
 
@@ -29,7 +29,7 @@
 }
 
 .page-title .back-button {
-  color: #667eea !important;
+  color: var(--sl-primary, #4f46e5) !important;
   transition: all 0.3s ease;
 }
 
@@ -42,7 +42,7 @@
   font-size: 2.5rem;
   width: 2.5rem;
   height: 2.5rem;
-  color: #667eea;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .header-actions {
@@ -114,7 +114,7 @@
 }
 
 .filters-card .mat-mdc-card-title mat-icon {
-  color: #667eea;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .filters-card .mat-mdc-card-content {
@@ -153,7 +153,7 @@
 .search-input:focus,
 .filter-select:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--sl-primary, #4f46e5);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
@@ -192,12 +192,12 @@
 }
 
 .table-card .mat-mdc-card-title mat-icon {
-  color: #667eea;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .count-chip {
   margin-left: auto;
-  background: #1976d2;
+  background: var(--sl-primary, #4f46e5);
   color: white !important;
   font-weight: 700;
 }
@@ -215,7 +215,7 @@
 }
 
 .students-table .mat-mdc-header-cell {
-  background: #f5f7fa;
+  background: var(--sl-background, #f8fafc);
   font-weight: 700;
   color: #1a1a2e;
   font-size: 0.8125rem;
@@ -251,7 +251,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1976d2;
+  background: var(--sl-primary, #4f46e5);
   color: white;
   font-size: 1.1rem;
 }
@@ -547,9 +547,9 @@
 
 /* Color Variables */
 :root {
-  --primary-color: #f84464;
-  --primary-dark: #dc143c;
-  --primary-light: #ff6b88;
+  --primary-color: var(--sl-primary, #4f46e5);
+  --primary-dark: var(--sl-primary-hover, #4338ca);
+  --primary-light: var(--sl-primary-soft, #e0e7ff);
   --success-color: #4CAF50;
   --success-dark: #388E3C;
   --danger-color: #eb4b4b;
@@ -865,8 +865,8 @@
 }
 
 .badge.info {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--sl-primary-soft, #e0e7ff);
+  color: var(--sl-primary-hover, #4338ca);
 }
 
 /* Empty State - BookMyShow Style */
@@ -974,8 +974,8 @@
 }
 
 .alert-info {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--sl-primary-soft, #e0e7ff);
+  color: var(--sl-primary-hover, #4338ca);
 }
 
 /* Profile dialog action buttons bottom left */
@@ -1095,7 +1095,7 @@
 }
 
 .students-table th {
-  background: #f5f7fa;
+  background: var(--sl-background, #f8fafc);
   color: #333333;
   font-weight: 700;
   font-size: 0.8125rem;
@@ -1228,7 +1228,7 @@
 /* Change Seat Modal Styles */
 .change-seat-info {
   padding: 16px;
-  background: #f5f7fa;
+  background: var(--sl-background, #f8fafc);
   border-radius: 8px;
   margin-bottom: 20px;
 }
@@ -1251,7 +1251,7 @@
   max-height: 300px;
   overflow-y: auto;
   padding: 12px;
-  background: #f5f7fa;
+  background: var(--sl-background, #f8fafc);
   border-radius: 8px;
 }
 
@@ -1323,7 +1323,7 @@
   width: 180px;
   height: 180px;
   border-radius: 12px;
-  background: #f5f7fa;
+  background: var(--sl-background, #f8fafc);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1394,7 +1394,7 @@
 
 .action-buttons-grid .add-shift-btn {
   grid-column: 1 / -1; /* Full width button */
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--sl-primary, #4f46e5) 0%, #764ba2 100%);
   border: none;
   color: white;
 }
@@ -1567,7 +1567,7 @@
 
 .form-control:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--sl-primary, #4f46e5);
   box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
 }
 
@@ -1667,16 +1667,16 @@ textarea.form-control {
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
 
 :host {
-  --c-bg: #f4f7fb;
-  --c-surface: #ffffff;
-  --c-ink: #0f1f38;
-  --c-muted: #4a607e;
-  --c-border: #dde6f0;
-  --c-brand: #059669;
-  --c-brand-d: #047857;
-  --c-brand-l: #ecfdf5;
-  --c-accent: #10b981;
-  --c-hero: #050e1d;
+  --c-bg: var(--sl-background, #f8fafc);
+  --c-surface: var(--sl-surface, #ffffff);
+  --c-ink: var(--sl-ink, #0f172a);
+  --c-muted: var(--sl-muted, #64748b);
+  --c-border: var(--sl-border, #e2e8f0);
+  --c-brand: var(--sl-primary, #4f46e5);
+  --c-brand-d: var(--sl-primary-hover, #4338ca);
+  --c-brand-l: var(--sl-primary-soft, #e0e7ff);
+  --c-accent: var(--sl-gold, #f59e0b);
+  --c-hero: var(--sl-navy, #0f172a);
 }
 
 /* -- Page Shell -- */
@@ -1688,7 +1688,7 @@ textarea.form-control {
 
 /* -- Dark Hero Header -- */
 .header-section {
-  background: linear-gradient(135deg, #050e1d 0%, #0d2137 55%, #062b17 100%) !important;
+  background: var(--sl-hero, linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)) !important;
   padding: 32px 40px !important;
   margin-bottom: 32px !important;
   box-shadow: 0 4px 32px rgba(5,14,29,0.35) !important;
@@ -1700,7 +1700,7 @@ textarea.form-control {
 
 .page-title {
   color: #ffffff !important;
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 1.75rem !important;
   font-weight: 800 !important;
   letter-spacing: -0.02em !important;
@@ -1760,7 +1760,7 @@ textarea.form-control {
   box-shadow: 0 2px 12px rgba(15,31,56,0.06) !important;
 }
 .filters-card .mat-mdc-card-title {
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-weight: 700 !important;
   color: var(--c-ink) !important;
 }
@@ -1869,7 +1869,7 @@ mat-paginator {
   margin-bottom: 16px !important;
 }
 .empty-state h3 {
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 1.25rem !important;
   font-weight: 700 !important;
   color: var(--c-ink) !important;
@@ -1894,7 +1894,7 @@ mat-paginator {
   font-family: 'Inter', sans-serif !important;
 }
 .modal-header {
-  background: linear-gradient(135deg, #050e1d 0%, #0d2137 100%) !important;
+  background: linear-gradient(135deg, var(--sl-navy, #0f172a) 0%, #0d2137 100%) !important;
   border-radius: 20px 20px 0 0 !important;
   padding: 20px 24px !important;
   border-bottom: 1px solid rgba(255,255,255,0.08) !important;
@@ -1902,7 +1902,7 @@ mat-paginator {
 .modal-header h2,
 .modal-header h3 {
   color: #ffffff !important;
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-weight: 700 !important;
 }
 .close-btn,
@@ -1929,3 +1929,7 @@ mat-paginator {
   margin-left: 0 !important;
   margin-right: 0 !important;
 }
+
+/* Suraksha Indigo typography and readable surfaces. */
+:host { font-family: var(--sl-font,Inter,system-ui,sans-serif); }
+.page-title, .page-header h1, .header h2 { font-family: var(--sl-font,Inter,system-ui,sans-serif) !important; }

@@ -2,7 +2,7 @@
 
 .dashboard-container-modern {
   padding: 24px;
-  background: #f5f7fa;
+  background: var(--sl-background, #f8fafc);
   min-height: 100vh;
   max-width: 1400px;
   margin: 0 auto;
@@ -29,7 +29,7 @@
 }
 
 .back-button {
-  color: #3f51b5 !important;
+  color: var(--sl-primary, #4f46e5) !important;
   transition: all 0.3s ease;
 }
 
@@ -52,7 +52,7 @@
   font-size: 32px;
   width: 32px;
   height: 32px;
-  color: #3f51b5;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .page-subtitle {
@@ -135,7 +135,7 @@
 }
 
 .card-icon.blue {
-  background: #1976d2;
+  background: var(--sl-primary, #4f46e5);
 }
 
 .card-icon.green {
@@ -159,7 +159,7 @@
 }
 
 .card-icon.indigo {
-  background: #3F51B5;
+  background: var(--sl-primary, #4f46e5);
 }
 
 .card-icon.cyan {
@@ -280,7 +280,7 @@
 }
 
 .shift-icon.full-time {
-  color: #3f51b5;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .shift-icon.morning {
@@ -373,7 +373,7 @@
   font-weight: 600 !important;
   color: #666 !important;
   font-size: 0.875rem !important;
-  background: #f5f7fa !important;
+  background: var(--sl-background, #f8fafc) !important;
 }
 
 .mat-mdc-cell {
@@ -382,7 +382,7 @@
 }
 
 .mat-mdc-row:hover {
-  background: #f5f7fa !important;
+  background: var(--sl-background, #f8fafc) !important;
 }
 
 /* ===== STUDENT CELL ===== */
@@ -557,7 +557,7 @@
   font-size: 32px;
   width: 32px;
   height: 32px;
-  color: #3f51b5;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .section-title {
@@ -610,7 +610,7 @@
 }
 
 .revenue-overview-card mat-card-title mat-icon {
-  color: #3f51b5;
+  color: var(--sl-primary, #4f46e5);
   font-size: 28px;
   width: 28px;
   height: 28px;
@@ -644,8 +644,8 @@
 }
 
 .month-item.latest {
-  background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
-  border-left-color: #3f51b5;
+  background: linear-gradient(135deg, var(--sl-primary-soft, #e0e7ff) 0%, #f3e5f5 100%);
+  border-left-color: var(--sl-primary, #4f46e5);
 }
 
 .month-info {
@@ -673,7 +673,7 @@
 }
 
 .month-icon-wrapper.color-2 {
-  background: linear-gradient(135deg, #3F51B5 0%, #283593 100%);
+  background: linear-gradient(135deg, var(--sl-primary, #4f46e5) 0%, #283593 100%);
 }
 
 .month-icon-wrapper mat-icon {
@@ -728,7 +728,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 20px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--sl-primary, #4f46e5) 0%, #764ba2 100%);
   border-radius: 12px;
   margin-top: 8px;
 }
@@ -757,8 +757,8 @@
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
-  background: #e3f2fd;
-  color: #1976d2;
+  background: var(--sl-primary-soft, #e0e7ff);
+  color: var(--sl-primary, #4f46e5);
   border-radius: 24px;
   font-weight: 600;
   font-size: 0.9375rem;
@@ -774,7 +774,7 @@
 .yearly-amount {
   text-align: center;
   padding: 24px;
-  background: linear-gradient(135deg, #3F51B5 0%, #283593 100%);
+  background: linear-gradient(135deg, var(--sl-primary, #4f46e5) 0%, #283593 100%);
   border-radius: 16px;
 }
 
@@ -811,7 +811,7 @@
   font-size: 28px;
   width: 28px;
   height: 28px;
-  color: #3f51b5;
+  color: var(--sl-primary, #4f46e5);
 }
 
 .stat-item > div {
@@ -840,16 +840,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
 
 :host {
-  --c-bg: #f4f7fb;
-  --c-surface: #ffffff;
-  --c-ink: #0f1f38;
-  --c-muted: #4a607e;
-  --c-border: #dde6f0;
-  --c-brand: #059669;
-  --c-brand-d: #047857;
-  --c-brand-l: #ecfdf5;
-  --c-accent: #10b981;
-  --c-hero: #050e1d;
+  --c-bg: var(--sl-background, #f8fafc);
+  --c-surface: var(--sl-surface, #ffffff);
+  --c-ink: var(--sl-ink, #0f172a);
+  --c-muted: var(--sl-muted, #64748b);
+  --c-border: var(--sl-border, #e2e8f0);
+  --c-brand: var(--sl-primary, #4f46e5);
+  --c-brand-d: var(--sl-primary-hover, #4338ca);
+  --c-brand-l: var(--sl-primary-soft, #e0e7ff);
+  --c-accent: var(--sl-gold, #f59e0b);
+  --c-hero: var(--sl-navy, #0f172a);
 }
 
 /* -- Page Shell -- */
@@ -861,7 +861,7 @@
 
 /* -- Dark Hero Header Zone -- */
 .dashboard-header {
-  background: linear-gradient(135deg, #050e1d 0%, #0d2137 55%, #062b17 100%) !important;
+  background: var(--sl-hero, linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)) !important;
   margin-bottom: 32px !important;
   padding: 32px 40px !important;
   box-shadow: 0 4px 32px rgba(5, 14, 29, 0.35) !important;
@@ -875,7 +875,7 @@
 
 .page-title {
   color: #ffffff !important;
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 1.75rem !important;
   font-weight: 800 !important;
   letter-spacing: -0.02em !important;
@@ -998,7 +998,7 @@ mat-card.section-card {
   letter-spacing: 0.06em !important;
 }
 .card-value {
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 2rem !important;
   font-weight: 800 !important;
   color: var(--c-ink) !important;
@@ -1018,7 +1018,7 @@ mat-card mat-card-header {
   padding: 20px 24px 0 !important;
 }
 mat-card mat-card-title {
-  font-family: 'Syne', sans-serif !important;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
   font-size: 1.1rem !important;
   font-weight: 700 !important;
   color: var(--c-ink) !important;
@@ -1118,3 +1118,7 @@ mat-progress-bar {
 .stats-grid-modern.primary-kpi {
   padding: 0 !important;
 }
+
+/* Suraksha Indigo typography and readable surfaces. */
+:host { font-family: var(--sl-font,Inter,system-ui,sans-serif); }
+.page-title, .page-header h1, .header h2 { font-family: var(--sl-font,Inter,system-ui,sans-serif) !important; }

@@ -4,16 +4,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@700;800&display=swap');
 
 :host {
-  --c-bg:       #f4f7fb;
-  --c-surface:  #ffffff;
-  --c-ink:      #0f1f38;
-  --c-muted:    #4a607e;
-  --c-border:   #dde6f0;
-  --c-brand:    #0050c8;
-  --c-brand-d:  #003a96;
-  --c-brand-l:  #e6efff;
-  --c-accent:   #00b7a8;
-  --c-hero-bg:  #050e1d;
+  --c-bg:       var(--sl-background, #f8fafc);
+  --c-surface:  var(--sl-surface, #ffffff);
+  --c-ink:      var(--sl-ink, #0f172a);
+  --c-muted:    var(--sl-muted, #64748b);
+  --c-border:   var(--sl-border, #e2e8f0);
+  --c-brand:    var(--sl-primary, #4f46e5);
+  --c-brand-d:  var(--sl-primary-hover, #4338ca);
+  --c-brand-l:  var(--sl-primary-soft, #e0e7ff);
+  --c-accent:   var(--sl-gold, #f59e0b);
+  --c-hero-bg:  var(--sl-navy, #0f172a);
   --r-card:     16px;
   --shadow-md:  0 4px 16px rgba(0,0,0,.09), 0 1px 4px rgba(0,0,0,.05);
   display: block;
@@ -50,8 +50,8 @@
 .panel-noise {
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,80,200,.35) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 50% at 10% 90%, rgba(0,183,168,.2) 0%, transparent 55%);
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(79, 70, 229,.35) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 10% 90%, rgba(245,158,11,.2) 0%, transparent 55%);
   pointer-events: none;
 }
 
@@ -84,8 +84,8 @@
 .brand-icon-ring {
   width: 54px; height: 54px;
   border-radius: 14px;
-  background: rgba(0,80,200,.25);
-  border: 1px solid rgba(0,80,200,.45);
+  background: rgba(79, 70, 229,.25);
+  border: 1px solid rgba(79, 70, 229,.45);
   color: #93c5fd;
   display: flex;
   align-items: center;
@@ -114,7 +114,7 @@
 }
 
 .panel-headline {
-  font-family: 'Syne', 'Trebuchet MS', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: clamp(2.2rem, 3vw, 3.2rem);
   font-weight: 800;
   color: #ffffff;
@@ -156,8 +156,8 @@
 .role-icon {
   width: 40px; height: 40px;
   border-radius: 10px;
-  background: rgba(0,183,168,.15);
-  border: 1px solid rgba(0,183,168,.25);
+  background: rgba(245,158,11,.15);
+  border: 1px solid rgba(245,158,11,.25);
   color: var(--c-accent);
   display: flex;
   align-items: center;
@@ -201,7 +201,7 @@
 .form-header { margin-bottom: 2.4rem; }
 
 .form-header h2 {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   font-size: 1.75rem;
   font-weight: 800;
   color: var(--c-ink);
@@ -264,7 +264,7 @@
 .form-input:focus {
   outline: none;
   border-color: var(--c-brand);
-  box-shadow: 0 0 0 3px rgba(0,80,200,.1);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229,.1);
 }
 .form-input:disabled {
   background: #f0f4f8;
@@ -318,14 +318,14 @@
   padding: .9rem 1.4rem;
   cursor: pointer;
   transition: background .2s, transform .15s, box-shadow .2s;
-  box-shadow: 0 4px 20px rgba(0,80,200,.38);
+  box-shadow: 0 4px 20px rgba(79, 70, 229,.38);
   margin-top: .4rem;
 }
 .btn-signin mat-icon { font-size: 1.1rem; width: 1.1rem; height: 1.1rem; }
 .btn-signin:hover:not(:disabled) {
   background: var(--c-brand-d);
   transform: translateY(-1px);
-  box-shadow: 0 8px 28px rgba(0,80,200,.48);
+  box-shadow: 0 8px 28px rgba(79, 70, 229,.48);
 }
 .btn-signin:disabled {
   background: #94a3b8;
@@ -404,7 +404,7 @@
     background:
       linear-gradient(
         180deg,
-        #f4f7fb 0%,
+        var(--sl-background, #f8fafc) 0%,
         #ffffff 100%
       );
   }
@@ -589,3 +589,32 @@
   }
 }
 }
+
+/* Indigo sign-in: retain form fields and all existing auth bindings. */
+.login-left { background: var(--sl-hero, linear-gradient(135deg,#0f172a,#312e81)); }
+.brand-kicker { letter-spacing: .10em; }
+.panel-desc, .role-body span { color: rgba(255,255,255,.76); }
+.panel-headline, .form-header h2 { font-family: var(--sl-font, Inter, system-ui, sans-serif); }
+.desktop-logo { width: 78px; height: 78px; border-radius: 18px; object-fit: contain; margin-bottom: 1.25rem; }
+.mobile-brand-icon img { width: 100%; height: 100%; border-radius: inherit; object-fit: contain; }
+.form-wrap { padding: clamp(20px, 4vw, 36px); box-sizing: border-box; background: white; border: 1px solid var(--sl-border,#e2e8f0); border-radius: 20px; box-shadow: var(--sl-shadow, 0 4px 18px rgba(15,23,42,.08)); }
+.form-input, .btn-signin { min-height: 44px; border-radius: var(--sl-button-radius,12px); }
+.form-input::placeholder { color: #64748b; }
+@media (max-width: 860px) {
+  .login-right { box-sizing: border-box; background: var(--sl-background,#f8fafc); }
+  .mobile-login-header { padding-top: max(18px, env(safe-area-inset-top)); }
+  .form-wrap { border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-dot { animation: none; }
+}
+
+/* Keep entry form readable even with the legacy 12px root size. */
+.form-header h2 { font-size: clamp(23px, 2.5vw, 28px); line-height: 1.2; }
+.field-label, .form-input, .btn-signin { font-size: 14px; }
+.form-footer p, .role-body span { font-size: 12px; }
+.panel-desc { font-size: 14px; }
+.role-body strong { font-size: 14px; }
+.mobile-brand-text strong { font-size: 17px; }
+.mobile-brand-text span { font-size: 12px; }
+.form-input { padding-left: 38px; }

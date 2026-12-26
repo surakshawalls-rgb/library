@@ -8,6 +8,7 @@
     <div class="panel-inner">
 
       <div class="brand-block">
+        <img class="desktop-logo" src="icon.png" alt="Suraksha Library">
         
         <div class="brand-kicker">
           <span class="brand-dot"></span>SURAKSHA GROUP
@@ -50,7 +51,7 @@
   <div class="login-right">
     <div class="mobile-login-header">
   <div class="mobile-brand-icon">
-    <mat-icon>local_library</mat-icon>
+    <img src="icon.png" alt="" aria-hidden="true">
   </div>
 
   <div class="mobile-brand-text">
@@ -66,14 +67,15 @@
 
       <form (ngSubmit)="onLogin()" class="login-form">
         <div class="form-field">
-          <label class="field-label">Email Address</label>
+          <label class="field-label" for="login-email">Email Address</label>
           <div class="input-wrap">
             <mat-icon class="inp-icon">email</mat-icon>
             <input
               type="email"
+              id="login-email"
               [(ngModel)]="email"
               name="email"
-              placeholder="name@surakshawalls.com"
+              placeholder="name@example.com"
               class="form-input"
               [disabled]="loading"
               autocomplete="email"
@@ -82,11 +84,12 @@
         </div>
 
         <div class="form-field">
-          <label class="field-label">Password</label>
+          <label class="field-label" for="login-password">Password</label>
           <div class="input-wrap">
             <mat-icon class="inp-icon">lock</mat-icon>
             <input
               type="password"
+              id="login-password"
               [(ngModel)]="password"
               name="password"
               placeholder="Enter your password"

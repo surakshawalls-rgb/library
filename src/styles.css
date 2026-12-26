@@ -1,3 +1,25 @@
+/* Suraksha Indigo 2.0 — semantic design tokens */
+:root {
+  --sl-primary: #4f46e5;
+  --sl-primary-hover: #4338ca;
+  --sl-primary-soft: #e0e7ff;
+  --sl-navy: #0f172a;
+  --sl-hero-end: #312e81;
+  --sl-gold: #f59e0b;
+  --sl-success: #10b981;
+  --sl-danger: #ef4444;
+  --sl-background: #f8fafc;
+  --sl-surface: #ffffff;
+  --sl-ink: #0f172a;
+  --sl-muted: #64748b;
+  --sl-border: #e2e8f0;
+  --sl-card-radius: 16px;
+  --sl-button-radius: 12px;
+  --sl-font: Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sl-hero: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+  --sl-shadow: 0 4px 18px rgba(15, 23, 42, .08);
+}
+
 /* Material Dialog Z-Index Configuration */
 .cdk-overlay-container {
   z-index: 10000 !important;
@@ -135,14 +157,14 @@
   width: auto !important;
   background: #fff !important;
   border-radius: 16px !important;
-  box-shadow: 0 8px 32px rgba(25, 118, 210, 0.12);
+  box-shadow: 0 8px 32px rgba(79, 70, 229, 0.12);
   border: none !important;
 }
 .mat-calendar-body-selected, .mat-calendar-body-in-range, .mat-calendar-body-range-start, .mat-calendar-body-range-end {
-  background: #1976d2 !important;
+  background: var(--sl-primary, #4f46e5) !important;
   color: #fff !important;
   border-radius: 8px !important;
-  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
   font-weight: bold;
 }
 
@@ -158,14 +180,14 @@
   --safe-right: env(safe-area-inset-right, 0);
 
   /* Primary Colors */
-  --primary-color: #2196F3;
-  --primary-dark: #1565C0;
-  --primary-light: #BBDEFB;
+  --primary-color: var(--sl-primary, #4f46e5);
+  --primary-dark: var(--sl-primary-hover, #4338ca);
+  --primary-light: var(--sl-primary-soft, #e0e7ff);
   
   /* Secondary Colors */
-  --secondary-color: #FF9800;
-  --secondary-dark: #E65100;
-  --secondary-light: #FFE0B2;
+  --secondary-color: var(--sl-navy, #0f172a);
+  --secondary-dark: var(--sl-navy, #0f172a);
+  --secondary-light: var(--sl-primary-soft, #e0e7ff);
 
   /* Success/Danger/Warning */
   --success-color: #4CAF50;
@@ -174,13 +196,13 @@
   --info-color: #00BCD4;
 
   /* Neutral Colors - Professional White Theme */
-  --bg-primary: #FFFFFF;
-  --bg-secondary: #FFFFFF;
-  --bg-tertiary: #FFFFFF;
-  --text-primary: #212121;
-  --text-secondary: #666666;
+  --bg-primary: var(--sl-background, #f8fafc);
+  --bg-secondary: var(--sl-surface, #ffffff);
+  --bg-tertiary: var(--sl-background, #f8fafc);
+  --text-primary: var(--sl-ink, #0f172a);
+  --text-secondary: var(--sl-muted, #64748b);
   --text-light: #999999;
-  --border-color: #E0E0E0;
+  --border-color: var(--sl-border, #e2e8f0);
   --shadow-light: rgba(0, 0, 0, 0.08);
   --shadow-medium: rgba(0, 0, 0, 0.12);
   --shadow-dark: rgba(0, 0, 0, 0.16);
@@ -195,9 +217,9 @@
 
   /* Border Radius */
   --border-radius-sm: 4px;
-  --border-radius-md: 8px;
-  --border-radius-lg: 12px;
-  --border-radius-xl: 16px;
+  --border-radius-md: var(--sl-button-radius, 12px);
+  --border-radius-lg: var(--sl-card-radius, 16px);
+  --border-radius-xl: var(--sl-card-radius, 16px);
   --border-radius-full: 50%;
 
   /* Font Sizes - Professional Reporting Software Standard */
@@ -270,7 +292,7 @@
 .mat-card-title {
   font-size: var(--font-xl); /* 14px professional standard */
   font-weight: 500;
-  color: #1976d2;
+  color: var(--sl-primary, #4f46e5);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -337,7 +359,7 @@
 .mat-stat-value {
   font-size: var(--font-xxl); /* 16px professional standard */
   font-weight: 600;
-  color: #1976d2;
+  color: var(--sl-primary, #4f46e5);
   margin: 8px 0;
 }
 
@@ -355,8 +377,8 @@
   border-radius: 16px;
   font-size: var(--font-sm); /* 11px compact chip */
   font-weight: 500;
-  background: #e3f2fd;
-  color: #1976d2;
+  background: var(--sl-primary-soft, #e0e7ff);
+  color: var(--sl-primary, #4f46e5);
 }
 
 .mat-chip.success {
@@ -382,7 +404,7 @@
   height: 24px;
   padding: 0 6px;
   border-radius: 12px;
-  background: #1976d2;
+  background: var(--sl-primary, #4f46e5);
   color: white;
   font-size: var(--font-xs); /* 9px compact badge */
   font-weight: 600;
@@ -553,7 +575,7 @@ html {
   height: 100%;
   overflow-x: auto;
   overflow-y: auto;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-family: var(--sl-font, Inter, "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
@@ -637,7 +659,7 @@ input, select, textarea {
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
 }
 
 input::placeholder {
@@ -906,7 +928,7 @@ small {
 }
 
 .badge-primary {
-  background: rgba(33, 150, 243, 0.15);
+  background: rgba(79, 70, 229, 0.15);
   color: var(--primary-dark);
 }
 
@@ -966,7 +988,7 @@ small {
 .form-group textarea:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
 }
 
 /* ===== RESPONSIVE GRID ===== */
@@ -1318,7 +1340,7 @@ small {
   margin-bottom: 24px;
   background: #fff !important;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.08);
   padding: 16px 12px;
   justify-content: space-between;
 }
@@ -1347,7 +1369,7 @@ small {
 .mat-dialog-content {
   background: #f7f8fa !important;
   border-radius: 16px !important;
-  box-shadow: 0 8px 32px rgba(25, 118, 210, 0.10);
+  box-shadow: 0 8px 32px rgba(79, 70, 229, 0.10);
 }
 
 .registration-form {
@@ -1355,7 +1377,7 @@ small {
 }
 
 .mat-dialog-title {
-  background: #1976d2 !important;
+  background: var(--sl-primary, #4f46e5) !important;
   color: #fff !important;
   border-radius: 16px 16px 0 0 !important;
   padding: 16px 24px !important;
@@ -1365,7 +1387,7 @@ small {
 
 /* Custom colors for Shift Type toggle buttons */
 .mat-button-toggle-group.shift-type-toggle .mat-button-toggle[value="full_time"] .mat-button-toggle-label-content {
-  background: #1976d2 !important;
+  background: var(--sl-primary, #4f46e5) !important;
   color: #fff !important;
   border-radius: 4px !important;
 }
@@ -1381,7 +1403,7 @@ small {
 }
 
 .mat-button-toggle-group.shift-type-toggle .mat-button-toggle-checked .mat-button-toggle-label-content {
-  box-shadow: 0 0 0 2px rgba(25,118,210,0.15);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229,0.15);
 }
 /* ===== GLOBAL MOBILE-FRIENDLY ENHANCEMENTS ===== */
 
@@ -1505,4 +1527,9 @@ a {
     image-rendering: -webkit-optimize-contrast;
     image-rendering: crisp-edges;
   }
+}
+/* Accessible keyboard focus without changing form behavior. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--sl-primary, #4f46e5);
+  outline-offset: 3px;
 }

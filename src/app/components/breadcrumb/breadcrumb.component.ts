@@ -60,7 +60,7 @@ interface Breadcrumb {
     }
 
     .breadcrumb-link {
-      color: #1976d2;
+      color: var(--sl-primary, #4f46e5);
       text-decoration: none;
       display: flex;
       align-items: center;
@@ -71,7 +71,7 @@ interface Breadcrumb {
     }
 
     .breadcrumb-link:hover {
-      background: rgba(25, 118, 210, 0.08);
+      background: rgba(79, 70, 229, 0.08);
       text-decoration: underline;
     }
 

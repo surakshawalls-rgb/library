@@ -8,7 +8,7 @@
 
 /* Header Section */
 .header-section {
-  background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+  background: linear-gradient(135deg, var(--sl-primary-hover, #4338ca) 0%, var(--sl-primary, #4f46e5) 100%);
   color: white;
   padding: 2.4rem 1rem;
   text-align: center;
@@ -69,7 +69,7 @@
 }
 
 .banner-content a {
-  color: #1565C0;
+  color: var(--sl-primary-hover, #4338ca);
   cursor: pointer;
   text-decoration: underline;
   font-weight: 600;
@@ -138,7 +138,7 @@ mat-chip-option {
 
 .book-cover {
   position: relative;
-  background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+  background: linear-gradient(135deg, var(--sl-primary-soft, #e0e7ff) 0%, var(--sl-primary-soft, #e0e7ff) 100%);
   padding: 1.5rem;
   text-align: center;
   border-radius: 4px 4px 0 0;
@@ -149,7 +149,7 @@ mat-chip-option {
   font-size: 60px !important;
   width: 60px !important;
   height: 60px !important;
-  color: #1565C0;
+  color: var(--sl-primary-hover, #4338ca);
 }
 
 .availability-badge {
@@ -248,7 +248,7 @@ mat-card-actions button {
 
 /* Footer Section */
 .footer-section {
-  background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+  background: linear-gradient(135deg, var(--sl-primary-hover, #4338ca) 0%, var(--sl-primary, #4f46e5) 100%);
   color: white;
   padding: 2rem 0;
 }

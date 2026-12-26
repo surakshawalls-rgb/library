@@ -1,9 +1,9 @@
 :host {
   display: block;
 
-  --blue: #1769d2;
-  --blue-dark: #125bb5;
-  --blue-light: #eaf3ff;
+  --blue: var(--sl-primary, #4f46e5);
+  --blue-dark: var(--sl-primary-hover, #4338ca);
+  --blue-light: var(--sl-primary-soft, #e0e7ff);
 
   --ink: #172033;
   --muted: #6f7886;
@@ -193,8 +193,8 @@
   background:
     linear-gradient(
       110deg,
-      #125bb5 0%,
-      #1769d2 55%,
+      var(--sl-primary-hover, #4338ca) 0%,
+      var(--sl-primary, #4f46e5) 55%,
       #2686e8 100%
     );
 
@@ -457,7 +457,7 @@
 }
 
 .stat-icon.blue {
-  background: #eaf3ff;
+  background: var(--sl-primary-soft, #e0e7ff);
 }
 
 .stat-icon.green {

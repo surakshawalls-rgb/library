@@ -2,9 +2,9 @@
 
 /* Color Variables */
 :root {
-  --primary-color: #f84464;
-  --primary-dark: #dc143c;
-  --primary-light: #ff6b88;
+  --primary-color: var(--sl-primary, #4f46e5);
+  --primary-dark: var(--sl-primary-hover, #4338ca);
+  --primary-light: var(--sl-primary-soft, #e0e7ff);
   --success-color: #4CAF50;
   --success-dark: #388E3C;
   --danger-color: #eb4b4b;
@@ -319,8 +319,8 @@
 }
 
 .badge.info {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--sl-primary-soft, #e0e7ff);
+  color: var(--sl-primary-hover, #4338ca);
 }
 
 /* Empty State - BookMyShow Style */
@@ -428,8 +428,8 @@
 }
 
 .alert-info {
-  background: #e3f2fd;
-  color: #1565c0;
+  background: var(--sl-primary-soft, #e0e7ff);
+  color: var(--sl-primary-hover, #4338ca);
 }
 
 /* ===== RESPONSIVE - BOOKMYSHOW STYLE ===== */

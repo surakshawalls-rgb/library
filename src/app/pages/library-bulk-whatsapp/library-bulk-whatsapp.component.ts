@@ -84,6 +84,7 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
   statusSummary: WaStatusSummary = this.emptyStatusSummary();
   lastStatusCheckedAt = '';
   private statusPollTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingRequestId = '';
 
   successMessage = '';
   errorMessage = '';
@@ -96,22 +97,33 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
   ) {}
 
   async ngOnInit() {
+    this.pendingRequestId = localStorage.getItem('wa_pending_send_request_id') ?? '';
     this.onPresetSelect(this.selectedPresetId);
     await this.loadStudents();
   }
 
-  onPresetSelect(presetId: string) {
-    this.selectedPresetId = presetId;
-    const preset = this.presets.find(p => p.id === presetId);
 
-    if (!preset) return;
-    if (preset.mode === 'text') return;
 
-    // Prefill template config from selected preset; users can still edit manually.
-    this.approvedTemplateName = preset.template_name ?? this.approvedTemplateName;
-    this.approvedTemplateLanguage = preset.template_language ?? this.approvedTemplateLanguage;
-    this.approvedTemplateVariables = (preset.template_params ?? []).join(', ');
+onPresetSelect(presetId: string): void {
+  this.selectedPresetId = presetId;
+
+  const preset = this.presets.find(p => p.id === presetId);
+  if (!preset) return;
+
+  if (preset.mode === 'text') {
+    this.approvedTemplateName = '';
+    this.approvedTemplateLanguage = '';
+    this.approvedTemplateVariables = '';
+    return;
   }
+
+  this.approvedTemplateName = preset.template_name ?? '';
+  this.approvedTemplateLanguage =
+    preset.template_language ?? 'en';
+  this.approvedTemplateVariables =
+    (preset.template_params ?? []).join(', ');
+}
+
 
   ngOnDestroy() {
     this.stopStatusPolling();
@@ -297,7 +309,7 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
       : this.approvedTemplateName.trim() || (preset.template_name ?? '').trim();
     const activeTemplateLanguage = fixedExpiryTemplate
       ? (preset.template_language ?? '').trim()
-      : this.approvedTemplateLanguage.trim() || (preset.template_language ?? '').trim() || 'en_US';
+      : this.approvedTemplateLanguage.trim() || (preset.template_language ?? '').trim();
     const templateParamsInput = this.approvedTemplateVariables.trim();
     const activeTemplateParams = fixedExpiryTemplate
       ? (preset.template_params ?? [])
@@ -320,6 +332,11 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.isApprovedTemplateMode() && !activeTemplateLanguage) {
+      this.errorMessage = 'Please enter the exact approved WhatsApp template language code.';
+      return;
+    }
+
     if (!confirm(`Send WhatsApp messages to ${targets.length} student(s) using "${preset.label}"?`)) return;
 
     this.sending = true;
@@ -339,12 +356,15 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
 
     try {
       const students = targets.map(r => this.toWaStudent(r));
+      this.pendingRequestId ||= crypto.randomUUID();
+      localStorage.setItem('wa_pending_send_request_id', this.pendingRequestId);
 
-      let overrides: Partial<WaBulkRequest> = {};
+      let overrides: Partial<WaBulkRequest> = { request_id: this.pendingRequestId };
       if (preset.id === 'custom_text') {
-        overrides = { text_message: this.customMessage };
+        overrides = { ...overrides, text_message: this.customMessage };
       } else if (this.isApprovedTemplateMode()) {
         overrides = {
+          ...overrides,
           template_name: activeTemplateName,
           template_language: activeTemplateLanguage,
           template_params: activeTemplateParams,
@@ -354,6 +374,8 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
 
       const request = this.whatsapp.buildRequest(preset, students, overrides);
       const response = await this.whatsapp.sendBulk(request);
+      this.pendingRequestId = '';
+      localStorage.removeItem('wa_pending_send_request_id');
 
       this.sentCount = response.sent;
       this.failedCount = response.failed;
@@ -364,15 +386,18 @@ export class LibraryBulkWhatsappComponent implements OnInit, OnDestroy {
       this.applyTrackedResults(response.results);
       this.statusSummary = this.buildSummaryFromResults(response.results);
 
-      this.successMessage = this.trackingEnabled
-        ? `✅ WhatsApp accepted ${this.sentCount} / ${targets.length} message request(s). Live delivery tracking is active below.`
-        : `✅ WhatsApp accepted ${this.sentCount} / ${targets.length} message request(s).`;
+      this.successMessage = this.sentCount > 0
+        ? this.trackingEnabled
+          ? `✅ WhatsApp accepted ${this.sentCount} / ${targets.length} message request(s). Live delivery tracking is active below.`
+          : `✅ WhatsApp accepted ${this.sentCount} / ${targets.length} message request(s).`
+        : '';
 
       if (this.failedCount > 0) {
         const missingTemplate = response.results.some(r => (r.error ?? '').includes('132001'));
 
         if (missingTemplate && this.isApprovedTemplateMode()) {
-          this.errorMessage = `Template not found in WhatsApp Manager: "${activeTemplateName}" (${activeTemplateLanguage}). Create/approve this exact template and retry.`;
+          const providerError = response.results.find(r => (r.error ?? '').includes('132001'))?.error;
+          this.errorMessage = `Meta could not find the approved template/language combination "${activeTemplateName}" (${activeTemplateLanguage}). Verify the selected WhatsApp Business Account, exact template name, and approved language in WhatsApp Manager. ${providerError ?? ''}`;
         } else {
           const failureReasons = Array.from(
             new Set(
